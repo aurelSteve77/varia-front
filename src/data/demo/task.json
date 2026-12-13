@@ -1,0 +1,12 @@
+{
+  "task_id": "demo-00000018",
+  "question": "Revenue for March 2018 is 2.5% below budget. Explain the variance.",
+  "kpi": "revenue",
+  "period": {
+    "start": "2018-03-01",
+    "end": "2018-03-31"
+  },
+  "currency": "EUR",
+  "budget_value": 634175.7400000001,
+  "actual_value": 618128.666419286
+}

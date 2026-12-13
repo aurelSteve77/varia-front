@@ -1,0 +1,336 @@
+{
+  "$defs": {
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "dtype": {
+          "title": "Dtype",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/ColumnRole",
+          "default": "other"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "examples": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "dtype"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "ColumnRole": {
+      "enum": [
+        "key",
+        "dimension",
+        "measure",
+        "time",
+        "other"
+      ],
+      "title": "ColumnRole",
+      "type": "string"
+    },
+    "DriverGraph": {
+      "additionalProperties": false,
+      "description": "DAG decomposing the KPI, e.g. revenue = sum over segments of volume x price x fx.",
+      "properties": {
+        "kpi": {
+          "title": "Kpi",
+          "type": "string"
+        },
+        "root": {
+          "title": "Root",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DriverNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kpi",
+        "root",
+        "nodes"
+      ],
+      "title": "DriverGraph",
+      "type": "object"
+    },
+    "DriverNode": {
+      "additionalProperties": false,
+      "description": "A node of the KPI decomposition, e.g. ``revenue``, ``volume`` or ``price/South``.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9_]+(/[A-Za-z0-9_ -]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "op": {
+          "$ref": "#/$defs/DriverOp"
+        },
+        "children": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "segment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Segment",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "op"
+      ],
+      "title": "DriverNode",
+      "type": "object"
+    },
+    "DriverOp": {
+      "description": "How a driver node combines its children.",
+      "enum": [
+        "sum",
+        "product",
+        "leaf"
+      ],
+      "title": "DriverOp",
+      "type": "string"
+    },
+    "ForeignKey": {
+      "additionalProperties": false,
+      "description": "``from_table.from_column`` references ``to_table.to_column``.",
+      "properties": {
+        "from_table": {
+          "title": "From Table",
+          "type": "string"
+        },
+        "from_column": {
+          "title": "From Column",
+          "type": "string"
+        },
+        "to_table": {
+          "title": "To Table",
+          "type": "string"
+        },
+        "to_column": {
+          "title": "To Column",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_table",
+        "from_column",
+        "to_table",
+        "to_column"
+      ],
+      "title": "ForeignKey",
+      "type": "object"
+    },
+    "LineageGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/LineageNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "title": "LineageGraph",
+      "type": "object"
+    },
+    "LineageNode": {
+      "additionalProperties": false,
+      "description": "A table or KPI produced by a transformation of upstream objects (a dbt-like model).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "upstream": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Upstream",
+          "type": "array"
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sql"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "LineageNode",
+      "type": "object"
+    },
+    "SchemaGraph": {
+      "additionalProperties": false,
+      "description": "Tables and columns are nodes, foreign keys are edges.",
+      "properties": {
+        "tables": {
+          "items": {
+            "$ref": "#/$defs/Table"
+          },
+          "title": "Tables",
+          "type": "array"
+        },
+        "foreign_keys": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ForeignKey"
+          },
+          "title": "Foreign Keys",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tables"
+      ],
+      "title": "SchemaGraph",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/TableKind"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "row_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row Count"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "columns"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "TableKind": {
+      "enum": [
+        "fact",
+        "dimension",
+        "staging",
+        "decoy"
+      ],
+      "title": "TableKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The three graphs bundled with a task.",
+  "properties": {
+    "drivers": {
+      "$ref": "#/$defs/DriverGraph"
+    },
+    "schema": {
+      "$ref": "#/$defs/SchemaGraph"
+    },
+    "lineage": {
+      "$ref": "#/$defs/LineageGraph"
+    }
+  },
+  "required": [
+    "drivers",
+    "schema",
+    "lineage"
+  ],
+  "title": "TaskGraphs",
+  "type": "object"
+}

@@ -1,0 +1,145 @@
+{
+  "$defs": {
+    "CauseType": {
+      "description": "Every cause the generator can plant. The prefix of each value is its family.",
+      "enum": [
+        "business.price",
+        "business.volume",
+        "business.mix",
+        "business.segment_churn",
+        "business.fx",
+        "business.shifted_seasonality",
+        "business.cannibalization",
+        "data.duplicating_join",
+        "data.double_fx_conversion",
+        "data.missing_filter",
+        "data.late_arriving_data",
+        "data.unit_change",
+        "none.no_anomaly"
+      ],
+      "title": "CauseType",
+      "type": "string"
+    },
+    "EvidenceKind": {
+      "enum": [
+        "column",
+        "table",
+        "driver",
+        "lineage"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "An object the agent can inspect: ``fct_sales.net_amount``, ``dag:price/South``...",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "GoldCause": {
+      "additionalProperties": false,
+      "properties": {
+        "cause_type": {
+          "$ref": "#/$defs/CauseType"
+        },
+        "driver_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Driver Node"
+        },
+        "segment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Segment",
+          "type": "object"
+        },
+        "impact": {
+          "title": "Impact",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cause_type",
+        "driver_node",
+        "impact"
+      ],
+      "title": "GoldCause",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Top-level diagnosis the agent must commit to.",
+      "enum": [
+        "business",
+        "data",
+        "none"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Hidden ground truth. Never shown to the agent.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "causes": {
+      "items": {
+        "$ref": "#/$defs/GoldCause"
+      },
+      "title": "Causes",
+      "type": "array"
+    },
+    "evidence_path": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRef"
+      },
+      "title": "Evidence Path",
+      "type": "array"
+    },
+    "oracle_sql": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Oracle Sql"
+    }
+  },
+  "required": [
+    "task_id",
+    "verdict",
+    "causes",
+    "evidence_path"
+  ],
+  "title": "GoldAnswer",
+  "type": "object"
+}

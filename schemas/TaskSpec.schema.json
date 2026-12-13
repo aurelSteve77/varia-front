@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "Period": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Period",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything the agent is allowed to see.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "question": {
+      "minLength": 10,
+      "title": "Question",
+      "type": "string"
+    },
+    "kpi": {
+      "title": "Kpi",
+      "type": "string"
+    },
+    "period": {
+      "$ref": "#/$defs/Period"
+    },
+    "currency": {
+      "default": "EUR",
+      "title": "Currency",
+      "type": "string"
+    },
+    "budget_value": {
+      "title": "Budget Value",
+      "type": "number"
+    },
+    "actual_value": {
+      "title": "Actual Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "task_id",
+    "question",
+    "kpi",
+    "period",
+    "budget_value",
+    "actual_value"
+  ],
+  "title": "TaskSpec",
+  "type": "object"
+}

@@ -1,0 +1,398 @@
+{
+  "$defs": {
+    "AgentAnswer": {
+      "additionalProperties": false,
+      "description": "JSON payload of ``submit``. Mirrors the format documented in the spec.",
+      "properties": {
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "cause": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CauseClaim"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "impact_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Impact Eur"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "explanation": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "title": "AgentAnswer",
+      "type": "object"
+    },
+    "CauseClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "description": "Driver graph node, e.g. 'price'.",
+          "title": "Node",
+          "type": "string"
+        },
+        "segment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dimension filter, e.g. {'region': 'South'}.",
+          "title": "Segment",
+          "type": "object"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "title": "CauseClaim",
+      "type": "object"
+    },
+    "EvidenceKind": {
+      "enum": [
+        "column",
+        "table",
+        "driver",
+        "lineage"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "An object the agent can inspect: ``fct_sales.net_amount``, ``dag:price/South``...",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "RewardBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "title": "Cause",
+          "type": "number"
+        },
+        "impact": {
+          "title": "Impact",
+          "type": "number"
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "number"
+        },
+        "efficiency": {
+          "title": "Efficiency",
+          "type": "number"
+        },
+        "format_error": {
+          "title": "Format Error",
+          "type": "number"
+        },
+        "total": {
+          "title": "Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cause",
+        "impact",
+        "evidence",
+        "efficiency",
+        "format_error",
+        "total"
+      ],
+      "title": "RewardBreakdown",
+      "type": "object"
+    },
+    "TokenRecord": {
+      "additionalProperties": false,
+      "description": "Exact tokens of one model call, as logged by the token proxy.",
+      "properties": {
+        "prompt_token_ids": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Prompt Token Ids",
+          "type": "array"
+        },
+        "completion_token_ids": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Completion Token Ids",
+          "type": "array"
+        },
+        "completion_logprobs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completion Logprobs"
+        }
+      },
+      "required": [
+        "prompt_token_ids",
+        "completion_token_ids"
+      ],
+      "title": "TokenRecord",
+      "type": "object"
+    },
+    "ToolCall": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ToolName"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        },
+        "output": {
+          "default": "",
+          "title": "Output",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "blocked": {
+          "default": false,
+          "title": "Blocked",
+          "type": "boolean"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "consulted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Consulted",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "ToolName": {
+      "enum": [
+        "list_tables",
+        "describe_table",
+        "search_schema",
+        "sql",
+        "python",
+        "driver_tree",
+        "lineage",
+        "decompose",
+        "submit"
+      ],
+      "title": "ToolName",
+      "type": "string"
+    },
+    "TrajectorySource": {
+      "description": "Origin of a trajectory, used to compare SFT data sources.",
+      "enum": [
+        "rollout",
+        "scripted_expert",
+        "self_distillation",
+        "frontier"
+      ],
+      "title": "TrajectorySource",
+      "type": "string"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "assistant_text": {
+          "default": "",
+          "title": "Assistant Text",
+          "type": "string"
+        },
+        "tool_calls": {
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "title": "Turn",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Top-level diagnosis the agent must commit to.",
+      "enum": [
+        "business",
+        "data",
+        "none"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "episode_id": {
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "harness": {
+      "default": "varia-langgraph",
+      "title": "Harness",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/TrajectorySource",
+      "default": "rollout"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "turns": {
+      "items": {
+        "$ref": "#/$defs/Turn"
+      },
+      "title": "Turns",
+      "type": "array"
+    },
+    "answer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentAnswer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "format_error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Format Error"
+    },
+    "reward": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RewardBreakdown"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "episode_id",
+    "task_id",
+    "model",
+    "started_at"
+  ],
+  "title": "Episode",
+  "type": "object"
+}

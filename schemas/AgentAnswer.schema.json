@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "CauseClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "description": "Driver graph node, e.g. 'price'.",
+          "title": "Node",
+          "type": "string"
+        },
+        "segment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dimension filter, e.g. {'region': 'South'}.",
+          "title": "Segment",
+          "type": "object"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "title": "CauseClaim",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Top-level diagnosis the agent must commit to.",
+      "enum": [
+        "business",
+        "data",
+        "none"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "JSON payload of ``submit``. Mirrors the format documented in the spec.",
+  "properties": {
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CauseClaim"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "impact_eur": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Impact Eur"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "explanation": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Explanation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict"
+  ],
+  "title": "AgentAnswer",
+  "type": "object"
+}
