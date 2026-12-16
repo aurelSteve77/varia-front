@@ -1,22 +1,57 @@
 import type { AgentAnswer, Scenario, ScenarioEpisode, ToolCall } from "@/lib/types";
 import { segmentKey } from "@/lib/format";
 
-/** One tool call of an episode, with the reasoning text of its turn (first call only). */
+/**
+ * One step of an episode: a tool call, or a reply with no tool call ("message").
+ *
+ * Small models often answer in prose instead of calling submit; the harness then reminds them
+ * (or forces a final answer), so those replies are part of the trajectory and get a step.
+ */
 export interface Step {
+  kind: "call" | "message";
   turn: number;
+  /** Model reasoning, sent separately by the server and stored as a ``<think>`` block. */
+  reasoning: string;
+  /** Reply text of the turn (first call of the turn only). */
   thought: string;
-  call: ToolCall;
+  call: ToolCall | null;
+  /** A message after which the harness asked the agent to call submit. */
+  reminder: boolean;
+}
+
+/** Split Qwen-style ``<think>...</think>`` reasoning from the reply text. */
+export function splitThink(text: string): { reasoning: string; reply: string } {
+  const match = text.match(/^\s*<think>([\s\S]*?)<\/think>\s*/);
+  if (!match) return { reasoning: "", reply: text.trim() };
+  return { reasoning: match[1].trim(), reply: text.slice(match[0].length).trim() };
 }
 
 export function stepsOf(episode: ScenarioEpisode | null): Step[] {
   if (!episode) return [];
-  return (episode.turns ?? []).flatMap((turn) =>
-    (turn.tool_calls ?? []).map((call, i) => ({
+  const turns = episode.turns ?? [];
+  return turns.flatMap((turn, t): Step[] => {
+    const { reasoning, reply } = splitThink(turn.assistant_text ?? "");
+    const calls = turn.tool_calls ?? [];
+    const last = t === turns.length - 1;
+    if (calls.length === 0) {
+      if (last && !reasoning && !reply) return [];
+      // A reply without tool call ends the agent loop: any later turn means the harness spoke.
+      return [{ kind: "message", turn: turn.index, reasoning, thought: reply, call: null, reminder: !last }];
+    }
+    return calls.map((call, i) => ({
+      kind: "call",
       turn: turn.index,
-      thought: i === 0 ? (turn.assistant_text ?? "").trim() : "",
+      reasoning: i === 0 ? reasoning : "",
+      thought: i === 0 ? reply : "",
       call,
-    })),
-  );
+      reminder: false,
+    }));
+  });
+}
+
+/** Number of tool calls among the steps (messages excluded). */
+export function callCount(steps: Step[]): number {
+  return steps.filter((s) => s.call !== null).length;
 }
 
 /** What the agent has looked at after ``upTo`` steps: segments, driver leaves, lineage nodes. */
@@ -30,7 +65,7 @@ export interface Attention {
 export function attentionOf(steps: Step[], upTo: number): Attention {
   const att: Attention = { segments: new Set(), drivers: new Set(), lineage: new Set(), tables: new Set() };
   for (const step of steps.slice(0, upTo + 1)) {
-    for (const ref of step.call.consulted ?? []) {
+    for (const ref of step.call?.consulted ?? []) {
       if (ref.kind === "driver") {
         att.drivers.add(ref.ref);
         const [, ...seg] = ref.ref.split("/");

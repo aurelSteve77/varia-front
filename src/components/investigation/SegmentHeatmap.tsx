@@ -26,6 +26,20 @@ export function SegmentHeatmap({ scenario, attention, answer, gold, focused, onF
   }, [scenario]);
   const maxAbs = Math.max(...scenario.segments.map((r) => Math.abs(variance(r))), 1);
   const currency = scenario.spec.currency;
+  // Roll-ups: offsetting moves light up cells but cancel out in these totals, which is how a
+  // drill-down (totals first, then the cell where they cross) tells a cause from a distractor.
+  const totals = useMemo(() => {
+    const row = new Map<string, number>();
+    const col = new Map<string, number>();
+    let all = 0;
+    for (const r of scenario.segments) {
+      const v = variance(r);
+      row.set(r.segment[rowDim], (row.get(r.segment[rowDim]) ?? 0) + v);
+      col.set(r.segment[colDim], (col.get(r.segment[colDim]) ?? 0) + v);
+      all += v;
+    }
+    return { row, col, all };
+  }, [scenario, rowDim, colDim]);
 
   return (
     <section className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
@@ -59,6 +73,7 @@ export function SegmentHeatmap({ scenario, attention, answer, gold, focused, onF
               {cols.map((c) => (
                 <col key={c} />
               ))}
+              <col className="w-12 sm:w-14" />
             </colgroup>
             <thead>
               <tr>
@@ -70,6 +85,9 @@ export function SegmentHeatmap({ scenario, attention, answer, gold, focused, onF
                     </span>
                   </th>
                 ))}
+                <th scope="col" className="px-0.5 pb-1 text-center font-semibold text-zinc-700 dark:text-zinc-300" title={`Total per ${prettyName(rowDim)}`}>
+                  Σ
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -115,16 +133,50 @@ export function SegmentHeatmap({ scenario, attention, answer, gold, focused, onF
                       </td>
                     );
                   })}
+                  <TotalCell value={totals.row.get(r) ?? 0} maxAbs={maxAbs} currency={currency} label={`${prettyName(r)}, all ${prettyName(colDim)}`} />
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" className="pt-1 pr-2 text-right font-semibold text-zinc-700 dark:text-zinc-300" title={`Total per ${prettyName(colDim)}`}>
+                  Σ
+                </th>
+                {cols.map((c) => (
+                  <TotalCell key={c} value={totals.col.get(c) ?? 0} maxAbs={maxAbs} currency={currency} label={`${prettyName(c)}, all ${prettyName(rowDim)}`} />
+                ))}
+                <TotalCell value={totals.all} maxAbs={maxAbs} currency={currency} label="All segments" />
+              </tr>
+            </tfoot>
           </table>
+          <p className="mt-2 text-[11px] leading-4 text-zinc-500">
+            Σ: totals per {prettyName(rowDim).toLowerCase()} and per {prettyName(colDim).toLowerCase()}. Moves that offset
+            each other light up cells but vanish in the totals: the cause shows in both.
+          </p>
           <Legend maxAbs={maxAbs} currency={currency} />
         </div>
       ) : (
         <SegmentTable scenario={scenario} onFocus={onPin} focused={focused} />
       )}
     </section>
+  );
+}
+
+function TotalCell({ value, maxAbs, currency, label }: { value: number; maxAbs: number; currency: string; label: string }) {
+  const strength = Math.min(100, Math.round(Math.sqrt(Math.abs(value) / maxAbs) * 100));
+  return (
+    <td className="p-0 pt-1">
+      <div
+        title={`${label}\n${formatMoney(value, currency, { sign: true })}`}
+        aria-label={`${label}: ${formatMoney(value, currency, { sign: true })}`}
+        className="flex h-7 w-full items-center justify-center rounded border border-zinc-300 font-mono text-[10px] text-zinc-700 tabular-nums dark:border-zinc-600 dark:text-zinc-200"
+        style={{
+          background: `color-mix(in oklab, ${value >= 0 ? "var(--color-above)" : "var(--color-below)"} ${strength}%, var(--cell-mid))`,
+        }}
+      >
+        {formatMoney(value, currency, { compact: true, sign: true, bare: true })}
+      </div>
+    </td>
   );
 }
 

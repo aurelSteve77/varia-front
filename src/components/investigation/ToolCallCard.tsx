@@ -23,7 +23,9 @@ interface Props {
 }
 
 export function ToolCallCard({ step, index, current, overBudget, currency, onSelect }: Props) {
-  const { call, thought } = step;
+  const { thought, reasoning } = step;
+  const call = step.call;
+  if (!call) return null;
   const meta = TOOL_META[call.name] ?? TOOL_META.sql;
   const output = call.output ?? "";
   const status = classify(output, call.error);
@@ -36,6 +38,7 @@ export function ToolCallCard({ step, index, current, overBudget, currency, onSel
           : "border-zinc-200 dark:border-zinc-800"
       }`}
     >
+      {reasoning && <Reasoning text={reasoning} />}
       {thought && <Thought text={thought} />}
       <button type="button" onClick={onSelect} className="flex w-full items-center gap-3 px-4 pt-3 text-left">
         <span className="w-5 text-right font-mono text-xs text-zinc-400 tabular-nums">{index + 1}</span>
@@ -104,13 +107,13 @@ function StatusDot({ status }: { status: Status }) {
   );
 }
 
-function Thought({ text }: { text: string }) {
+export function Thought({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 220;
   return (
     <div className="border-b border-zinc-100 bg-zinc-50/80 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
       <p className={`whitespace-pre-wrap ${!open && long ? "line-clamp-3" : ""}`}>
-        <span className="mr-1.5 text-xs font-medium text-zinc-400">thinks</span>
+        <span className="mr-1.5 text-xs font-medium text-zinc-400">says</span>
         {text}
       </p>
       {long && (
@@ -323,6 +326,28 @@ function SubmitArgs({ args, currency, output }: { args: Record<string, unknown>;
         )}
       </dl>
       <p className={`mt-2 text-xs ${invalid ? "text-red-700 dark:text-red-300" : "text-emerald-700 dark:text-emerald-300"}`}>{output}</p>
+    </div>
+  );
+}
+
+/** The model's own reasoning (Qwen ``<think>`` block), collapsed by default. */
+export function Reasoning({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-zinc-100 bg-amber-50/40 px-4 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-amber-500/5 dark:text-zinc-400">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-1.5 text-left font-medium text-amber-800 dark:text-amber-300"
+      >
+        <svg viewBox="0 0 20 20" className={`size-3 transition ${open ? "rotate-90" : ""}`} fill="currentColor" aria-hidden>
+          <path d="M7 4l7 6-7 6V4Z" />
+        </svg>
+        reasoning
+        <span className="font-normal text-zinc-400">· {text.split(/\s+/).length} words</span>
+      </button>
+      <p className={`mt-1 whitespace-pre-wrap italic ${open ? "" : "line-clamp-2"}`}>{text}</p>
     </div>
   );
 }

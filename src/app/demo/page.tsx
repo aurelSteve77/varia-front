@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { causeLabel, formatPct, modelLabel, monthLabel, segmentLabel, verdictClasses } from "@/lib/format";
-import { SCENARIO_NOTES, listScenarios } from "@/lib/scenarios";
+import { causeLabel, episodeLabel, formatPct, levelLabel, monthLabel, segmentLabel, verdictClasses } from "@/lib/format";
+import { LevelBadge } from "@/components/site/LevelBadge";
+import { listScenarios, noteOf } from "@/lib/scenarios";
 
 export const metadata: Metadata = { title: "Demo" };
 
@@ -12,15 +13,17 @@ export default function DemoIndex() {
       <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Demo</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Pick a variance to investigate</h1>
       <p className="mt-4 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
-        Five real tasks from generator v0 on Olist, May to August 2018. Replay how each agent
-        investigated, step by step, and compare its answer with the planted cause.
+        {scenarios.length} real tasks generated on Olist, May to August 2018. Level 1 tasks plant one cause;
+        level 2 adds distractors, moves between segments that offset each other and only a drill-down from
+        the totals sees through. Replay how each agent investigated, step by step, and compare its answer
+        with the planted cause.
       </p>
       <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {scenarios.map((s) => {
           const cause = s.gold.causes[0];
           const delta = (s.spec.actual_value - s.spec.budget_value) / s.spec.budget_value;
           const runs = [
-            ...s.episodes.map((e) => ({ name: modelLabel(e.model), reward: e.reward?.total ?? null })),
+            ...s.episodes.map((e) => ({ name: episodeLabel(e), reward: e.reward?.total ?? null })),
             { name: "Heuristic", reward: s.heuristic.reward?.total ?? null },
           ];
           return (
@@ -30,7 +33,10 @@ export default function DemoIndex() {
                 className="group flex h-full flex-col rounded-2xl border border-zinc-200 p-5 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/5 dark:border-zinc-800 dark:hover:border-indigo-500/50"
               >
                 <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>{monthLabel(s.spec.period.start)}</span>
+                  <span className="flex items-center gap-2">
+                    {monthLabel(s.spec.period.start)}
+                    <LevelBadge level={levelLabel(s.meta.difficulty)} />
+                  </span>
                   <span
                     className={`font-semibold tabular-nums ${delta >= 0 ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}`}
                   >
@@ -44,7 +50,7 @@ export default function DemoIndex() {
                   <span className="font-semibold">{causeLabel(cause.cause_type)}</span>
                 </div>
                 <p className="mt-1 text-sm text-zinc-500">{cause.segment && Object.keys(cause.segment).length ? segmentLabel(cause.segment) : "—"}</p>
-                <p className="mt-4 mb-5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{SCENARIO_NOTES[s.spec.task_id]}</p>
+                <p className="mt-4 mb-5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{noteOf(s)}</p>
                 <dl className="mt-auto space-y-1.5 border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800">
                   {runs.map((r) => (
                     <div key={r.name} className="flex items-center justify-between gap-2">

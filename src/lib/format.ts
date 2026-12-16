@@ -3,11 +3,12 @@ import type { CauseType, SegmentRow, Verdict } from "@/lib/types";
 export function formatMoney(
   value: number,
   currency: string,
-  { compact = false, sign = false }: { compact?: boolean; sign?: boolean } = {},
+  { compact = false, sign = false, bare = false }: { compact?: boolean; sign?: boolean; bare?: boolean } = {},
 ): string {
+  // ``bare`` drops the currency symbol, for tight cells where the currency is stated nearby.
   return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
+    style: bare ? "decimal" : "currency",
+    ...(bare ? {} : { currency }),
     notation: compact ? "compact" : "standard",
     maximumFractionDigits: compact ? 1 : 0,
     signDisplay: sign ? "exceptZero" : "auto",
@@ -84,8 +85,21 @@ export function prettyName(raw: string): string {
   return raw.replaceAll("_", " ");
 }
 
+/** Curriculum level of a task, from its difficulty knobs (varia-env CURRICULUM presets). */
+export function levelLabel(d: { n_tables?: number; n_distractors?: number; n_causes?: number }): string {
+  const distractors = d.n_distractors ?? 0;
+  if (distractors === 0 && (d.n_causes ?? 1) <= 1) return "Level 1";
+  if ((d.n_causes ?? 1) <= 1) return "Level 2";
+  return "Level 3";
+}
+
+export function episodeLabel(e: { model: string; label?: string }): string {
+  return e.label ?? modelLabel(e.model);
+}
+
 export function modelLabel(model: string): string {
   if (model === "scripted-expert") return "Scripted expert";
+  if (model === "scripted-analyst") return "Drill-down analyst";
   if (model === "heuristic") return "Heuristic baseline";
   const short = model.split("/").pop() ?? model;
   return `${short} (base)`;

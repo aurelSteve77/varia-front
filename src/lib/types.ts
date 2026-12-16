@@ -38,7 +38,11 @@ export interface SegmentRow {
   volume_effect: number;
 }
 
-export type ScenarioEpisode = Episode & { tool_budget: number };
+export type ScenarioEpisode = Episode & {
+  tool_budget: number;
+  /** Display name when the model name is not enough, e.g. "qwen3:0.6b · thinking". */
+  label?: string;
+};
 
 /** One demo scenario: a generated task, its hidden truth, and the episodes run on it. */
 export interface Scenario {
@@ -49,4 +53,6 @@ export interface Scenario {
   segments: SegmentRow[];
   heuristic: { answer: AgentAnswer | null; reward: RewardBreakdown | null };
   episodes: ScenarioEpisode[];
+  /** One-line editorial note, written from the exported results. */
+  note?: string;
 }

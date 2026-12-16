@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { attentionOf, goldTarget, stepsOf, targetOf } from "@/lib/episode";
-import { modelLabel } from "@/lib/format";
+import { attentionOf, callCount, goldTarget, stepsOf, targetOf } from "@/lib/episode";
+import { episodeLabel } from "@/lib/format";
 import type { Scenario } from "@/lib/types";
 import { AnswerComparison } from "./AnswerComparison";
 import { EpisodePlayer } from "./EpisodePlayer";
@@ -26,7 +26,7 @@ export function InvestigationView({
 }) {
   const agents = useMemo(
     () => [
-      ...scenario.episodes.map((e) => ({ id: e.episode_id, label: modelLabel(e.model), episode: e })),
+      ...scenario.episodes.map((e) => ({ id: e.episode_id, label: episodeLabel(e), episode: e })),
       { id: "heuristic", label: "Heuristic baseline", episode: null },
     ],
     [scenario],
@@ -81,7 +81,7 @@ export function InvestigationView({
   }, [onKey]);
 
   const attention = useMemo(() => attentionOf(steps, step), [steps, step]);
-  const submittedAt = steps.findIndex((s) => s.call.name === "submit");
+  const submittedAt = steps.findIndex((s) => s.call?.name === "submit");
   const answer = agent.episode ? agent.episode.answer : scenario.heuristic.answer;
   const showAnswer = agent.episode === null || (submittedAt >= 0 && step >= submittedAt) || atEnd;
   const answerTarget = showAnswer ? targetOf(answer) : null;
@@ -110,7 +110,7 @@ export function InvestigationView({
               {a.label}
               {a.episode && (
                 <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-normal text-zinc-500 tabular-nums dark:bg-zinc-800">
-                  {stepsOf(a.episode).length} calls
+                  {callCount(stepsOf(a.episode))} calls
                 </span>
               )}
             </button>

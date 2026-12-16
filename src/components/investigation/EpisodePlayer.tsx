@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Step } from "@/lib/episode";
 import type { ScenarioEpisode } from "@/lib/types";
+import { MessageCard } from "./MessageCard";
 import { ToolCallCard } from "./ToolCallCard";
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
 export function EpisodePlayer({ episode, steps, step, playing, currency, onStep, onTogglePlay }: Props) {
   const last = steps.length - 1;
   const budget = episode.tool_budget;
-  const used = steps.slice(0, step + 1).filter((s) => s.call.name !== "submit").length;
+  const used = steps.slice(0, step + 1).filter((s) => s.call && s.call.name !== "submit").length;
   const over = used > budget;
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -95,14 +96,21 @@ export function EpisodePlayer({ episode, steps, step, playing, currency, onStep,
       <ol ref={listRef} className="mt-5 space-y-3">
         {steps.slice(0, step + 1).map((s, i) => (
           <li key={i} data-step={i} className={i === step ? "animate-step-in" : undefined}>
-            <ToolCallCard
-              step={s}
-              index={i}
-              current={i === step}
-              overBudget={s.call.name !== "submit" && steps.slice(0, i + 1).filter((x) => x.call.name !== "submit").length > budget}
-              currency={currency}
-              onSelect={() => onStep(i)}
-            />
+            {s.call ? (
+              <ToolCallCard
+                step={s}
+                index={i}
+                current={i === step}
+                overBudget={
+                  s.call.name !== "submit" &&
+                  steps.slice(0, i + 1).filter((x) => x.call && x.call.name !== "submit").length > budget
+                }
+                currency={currency}
+                onSelect={() => onStep(i)}
+              />
+            ) : (
+              <MessageCard step={s} index={i} current={i === step} onSelect={() => onStep(i)} />
+            )}
           </li>
         ))}
       </ol>

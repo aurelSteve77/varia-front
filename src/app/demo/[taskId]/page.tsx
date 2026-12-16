@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvestigationFromUrl } from "@/components/investigation/InvestigationFromUrl";
 import { InvestigationView } from "@/components/investigation/InvestigationView";
-import { formatMoney, formatPct, monthLabel } from "@/lib/format";
+import { LevelBadge } from "@/components/site/LevelBadge";
+import { formatMoney, formatPct, levelLabel, monthLabel } from "@/lib/format";
 import { getScenario, listScenarios } from "@/lib/scenarios";
 
 export function generateStaticParams() {
@@ -45,8 +46,11 @@ export default async function InvestigationPage({ params }: PageProps<"/demo/[ta
             <span>{meta.source_dataset === "olist" ? "Olist" : meta.source_dataset}</span>
             <span>·</span>
             <span>
-              {meta.difficulty.n_tables} tables · {meta.difficulty.n_causes} cause · generator v{meta.generator_version}
+              {meta.difficulty.n_tables} tables · {meta.difficulty.n_causes} cause
+              {(meta.difficulty.n_distractors ?? 0) > 0 && ` · ${meta.difficulty.n_distractors} distractors`} · generator v
+              {meta.generator_version}
             </span>
+            <LevelBadge level={levelLabel(meta.difficulty)} />
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{spec.question}</h1>
         </div>
