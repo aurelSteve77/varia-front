@@ -2928,7 +2928,7 @@
      "category": "auto"
     }
    },
-   "impact_eur": 8836.07892397289,
+   "impact_eur": 8451.671903358076,
    "evidence": [],
    "explanation": "Largest price effect in {'region': 'Southeast', 'category': 'auto'}."
   },
@@ -2943,12 +2943,308 @@
  },
  "episodes": [
   {
+   "episode_id": "4745595bebf14e0ebc7a5fffa4020f01",
+   "task_id": "olist-201808-000004",
+   "model": "scripted-analyst",
+   "harness": "varia-langgraph",
+   "source": "scripted_expert",
+   "started_at": "2026-12-16T21:36:54.819644Z",
+   "turns": [
+    {
+     "index": 0,
+     "assistant_text": "Revenue splits into segments (region x category), each volume x price. Before trusting the numbers, I check how the KPI is built.",
+     "tool_calls": [
+      {
+       "name": "driver_tree",
+       "arguments": {
+        "node": "revenue"
+       },
+       "output": "{\"node\": \"revenue\", \"op\": \"sum\", \"children\": [\"revenue/Central-West/auto\", \"revenue/Central-West/bed_bath_table\", \"revenue/Central-West/computers_accessories\", \"revenue/Central-West/cool_stuff\", \"revenue/Central-West/furniture_decor\", \"revenue/Central-West/garden_tools\", \"revenue/Central-West/health_beauty\", \"revenue/Central-West/housewares\", \"revenue/Central-West/other\", \"revenue/Central-West/sports_leisure\", \"revenue/Central-West/watches_gifts\", \"revenue/North/auto\", \"revenue/North/bed_bath_table\", \"revenue/North/computers_accessories\", \"revenue/North/cool_stuff\", \"revenue/North/furniture_decor\", \"revenue/North/garden_tools\", \"revenue/North/health_beauty\", \"revenue/North/housewares\", \"revenue/North/other\", \"revenue/North/sports_leisure\", \"revenue/North/watches_gifts\", \"revenue/Northeast/auto\", \"revenue/Northeast/bed_bath_table\", \"revenue/Northeast/computers_accessories\", \"revenue/Northeast/cool_stuff\", \"revenue/Northeast/furniture_decor\", \"revenue/Northeast/garden_tools\", \"revenue/Northeast/health_beauty\", \"revenue/Northeast/housewares\", \"revenue/Northeast/other\", \"revenue/Northeast/sports_leisure\", \"revenue/Northeast/watches_gifts\", \"revenue/South/auto\", \"revenue/South/bed_bath_table\", \"revenue/South/computers_accessories\", \"revenue/South/cool_stuff\", \"revenue/South/furniture_decor\", \"revenue/South/garden_tools\", \"revenue/South/health_beauty\", \"revenue/South/housewares\", \"revenue/South/other\", \"revenue/South/sports_leisure\", \"revenue/South/watches_gifts\", \"revenue/Southeast/auto\", \"revenue/Southeast/bed_bath_table\", \"revenue/Southeast/computers_accessories\", \"revenue/Southeast/cool_stuff\", \"revenue/Southeast/furniture_decor\", \"revenue/Southeast/garden_tools\", \"revenue/Southeast/health_beauty\", \"revenue/Southeast/housewares\", \"revenue/Southeast/other\", \"revenue/Southeast/sports_leisure\", \"revenue/Southeast/watches_gifts\"]}",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.05120000059832819,
+       "consulted": [
+        {
+         "kind": "driver",
+         "ref": "revenue"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 1,
+     "assistant_text": "The dashboard reads fct_sales; where does fct_sales come from?",
+     "tool_calls": [
+      {
+       "name": "lineage",
+       "arguments": {
+        "node": "fct_sales"
+       },
+       "output": "raw_sales: Order lines as exported by the source system, with their unit.",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.0182999992830446,
+       "consulted": [
+        {
+         "kind": "lineage",
+         "ref": "fct_sales"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 2,
+     "assistant_text": "fct_sales is built from the raw_sales extract: compare rows, distinct orders and units.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT (SELECT COUNT(*) FROM raw_sales) AS raw_rows, (SELECT COUNT(*) FROM fct_sales) AS fact_rows, (SELECT COUNT(DISTINCT order_id) FROM fct_sales) AS fact_orders, (SELECT COUNT(DISTINCT unit) FROM raw_sales) AS units"
+       },
+       "output": "raw_rows | fact_rows | fact_orders | units\n7216 | 7216 | 7216 | 1",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 34.452501000487246,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "fct_sales"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.order_id"
+        },
+        {
+         "kind": "table",
+         "ref": "raw_sales"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.order_id"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.unit"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 3,
+     "assistant_text": "The pipeline is clean. Roll the variance up per region: offsetting moves between segments cancel out here, a real cause does not.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "WITH a AS (SELECT region_name, SUM(net_amount) AS actual FROM fct_sales JOIN dim_region USING (region_id) GROUP BY ALL), b AS (SELECT region_name, SUM(budget_amount) AS budget FROM fct_budget JOIN dim_region USING (region_id) GROUP BY ALL) SELECT region_name, actual, budget, actual - budget AS variance FROM a JOIN b USING (region_name) ORDER BY ABS(actual - budget) DESC"
+       },
+       "output": "region_name | actual | budget | variance\nSoutheast | 610092.8275093304 | 603199.2280502798 | 6893.5994590505725\nNortheast | 70289.66000000009 | 68652.89825750316 | 1636.7617424969358\nSouth | 114215.87999999958 | 113148.58371311813 | 1067.2962868814502\nNorth | 14665.919999999993 | 14464.757542673347 | 201.16245732664538\nCentral-West | 48170.280000000086 | 48138.22878228713 | 32.05121771295671",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 6.6532000000734115,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "dim_region"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_region.region_id"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_region.region_name"
+        },
+        {
+         "kind": "table",
+         "ref": "fct_budget"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_budget.budget_amount"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_budget.region_id"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.net_amount"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.region_id"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 4,
+     "assistant_text": "The pipeline is clean. Roll the variance up per category: offsetting moves between segments cancel out here, a real cause does not.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "WITH a AS (SELECT category_name, SUM(net_amount) AS actual FROM fct_sales JOIN dim_category USING (category_id) GROUP BY ALL), b AS (SELECT category_name, SUM(budget_amount) AS budget FROM fct_budget JOIN dim_category USING (category_id) GROUP BY ALL) SELECT category_name, actual, budget, actual - budget AS variance FROM a JOIN b USING (category_name) ORDER BY ABS(actual - budget) DESC"
+       },
+       "output": "category_name | actual | budget | variance\nauto | 53756.92750931848 | 45281.150713531315 | 8475.776795787162\nother | 324579.5799999997 | 320796.3629734342 | 3783.217026565515\nhousewares | 59770.79000000019 | 60768.591019215964 | -997.8010192157744\nwatches_gifts | 72277.06000000003 | 73177.97982145014 | -900.9198214501084\nhealth_beauty | 120475.70999999972 | 119666.51694711238 | 809.1930528873345\nbed_bath_table | 61035.88000000012 | 61733.951463674784 | -698.0714636746634\nsports_leisure | 51190.16000000018 | 51588.71586494325 | -398.555864943075\nfurniture_decor | 41320.25000000008 | 41561.94129968295 | -241.6912996828687\ngarden_tools | 16404.699999999983 | 16572.39933770379 | -167.69933770380885\ncomputers_accessories | 40268.9300000001 | 40109.54202256154 | 159.38797743856412\ncool_stuff | 16354.579999999987 | 16346.54488255133 | 8.03511744865682",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 7.304700999156921,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "dim_category"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_category.category_id"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_category.category_name"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_budget.category_id"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.category_id"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 5,
+     "assistant_text": "The leading totals cross at Southeast/auto. Split that cell into price and volume effects.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "WITH a AS (SELECT SUM(quantity) AS q, SUM(net_amount) AS amt FROM fct_sales JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) WHERE region_name = 'Southeast' AND category_name = 'auto'), b AS (SELECT SUM(budget_quantity) AS bq, SUM(budget_amount) AS bamt FROM fct_budget JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) WHERE region_name = 'Southeast' AND category_name = 'auto') SELECT q, amt, bq, bamt, (amt / q - bamt / bq) * q AS price_effect, (q - bq) * bamt / bq AS volume_effect, amt - bamt AS variance FROM a, b"
+       },
+       "output": "q | amt | bq | bamt | price_effect | volume_effect | variance\n260.0 | 40778.17750931843 | 263.1289686584871 | 32326.505605960374 | 8836.078923972875 | -384.40702061481437 | 8451.67190335806",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 4.505599999902188,
+       "consulted": [
+        {
+         "kind": "column",
+         "ref": "fct_budget.budget_quantity"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.quantity"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 6,
+     "assistant_text": "Southeast/auto carries the move and its totals follow; the price effect dominates (8,836 price vs -384 volume). Confirm the driver node.",
+     "tool_calls": [
+      {
+       "name": "driver_tree",
+       "arguments": {
+        "node": "price/Southeast/auto"
+       },
+       "output": "{\"node\": \"price/Southeast/auto\", \"op\": \"leaf\", \"children\": []}",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.05600000076810829,
+       "consulted": [
+        {
+         "kind": "driver",
+         "ref": "price/Southeast/auto"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 7,
+     "assistant_text": "Southeast/auto: the move is real (its totals follow) and price explains it.",
+     "tool_calls": [
+      {
+       "name": "submit",
+       "arguments": {
+        "verdict": "business",
+        "cause": {
+         "node": "price",
+         "segment": {
+          "region": "Southeast",
+          "category": "auto"
+         }
+        },
+        "impact_eur": 8451.67,
+        "evidence": [
+         "fct_sales.net_amount",
+         "fct_sales.quantity",
+         "fct_budget.budget_amount",
+         "dag:price/Southeast/auto"
+        ],
+        "explanation": "A price change in Southeast/auto drives the variance (8,452); it leads every roll-up and shows in the cell."
+       },
+       "output": "Answer recorded. The episode is over.",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.025600000299164094,
+       "consulted": []
+      }
+     ],
+     "tokens": null
+    }
+   ],
+   "answer": {
+    "verdict": "business",
+    "cause": {
+     "node": "price",
+     "segment": {
+      "region": "Southeast",
+      "category": "auto"
+     }
+    },
+    "impact_eur": 8451.67,
+    "evidence": [
+     "fct_sales.net_amount",
+     "fct_sales.quantity",
+     "fct_budget.budget_amount",
+     "dag:price/Southeast/auto"
+    ],
+    "explanation": "A price change in Southeast/auto drives the variance (8,452); it leads every roll-up and shows in the cell."
+   },
+   "format_error": null,
+   "reward": {
+    "cause": 1.0,
+    "impact": 1.0,
+    "evidence": 1.0,
+    "efficiency": 0.33333333333333337,
+    "format_error": 0.0,
+    "total": 0.9333333333333333
+   },
+   "tool_budget": 12
+  },
+  {
    "episode_id": "expert-olist-201808-000004",
    "task_id": "olist-201808-000004",
    "model": "scripted-expert",
    "harness": "varia-langgraph",
    "source": "scripted_expert",
-   "started_at": "2026-12-13T22:13:11.692808Z",
+   "started_at": "2026-12-16T21:36:54.668522Z",
    "turns": [
     {
      "index": 0,
@@ -2962,7 +3258,7 @@
        "output": "{\"node\": \"revenue\", \"op\": \"sum\", \"children\": [\"revenue/Central-West/auto\", \"revenue/Central-West/bed_bath_table\", \"revenue/Central-West/computers_accessories\", \"revenue/Central-West/cool_stuff\", \"revenue/Central-West/furniture_decor\", \"revenue/Central-West/garden_tools\", \"revenue/Central-West/health_beauty\", \"revenue/Central-West/housewares\", \"revenue/Central-West/other\", \"revenue/Central-West/sports_leisure\", \"revenue/Central-West/watches_gifts\", \"revenue/North/auto\", \"revenue/North/bed_bath_table\", \"revenue/North/computers_accessories\", \"revenue/North/cool_stuff\", \"revenue/North/furniture_decor\", \"revenue/North/garden_tools\", \"revenue/North/health_beauty\", \"revenue/North/housewares\", \"revenue/North/other\", \"revenue/North/sports_leisure\", \"revenue/North/watches_gifts\", \"revenue/Northeast/auto\", \"revenue/Northeast/bed_bath_table\", \"revenue/Northeast/computers_accessories\", \"revenue/Northeast/cool_stuff\", \"revenue/Northeast/furniture_decor\", \"revenue/Northeast/garden_tools\", \"revenue/Northeast/health_beauty\", \"revenue/Northeast/housewares\", \"revenue/Northeast/other\", \"revenue/Northeast/sports_leisure\", \"revenue/Northeast/watches_gifts\", \"revenue/South/auto\", \"revenue/South/bed_bath_table\", \"revenue/South/computers_accessories\", \"revenue/South/cool_stuff\", \"revenue/South/furniture_decor\", \"revenue/South/garden_tools\", \"revenue/South/health_beauty\", \"revenue/South/housewares\", \"revenue/South/other\", \"revenue/South/sports_leisure\", \"revenue/South/watches_gifts\", \"revenue/Southeast/auto\", \"revenue/Southeast/bed_bath_table\", \"revenue/Southeast/computers_accessories\", \"revenue/Southeast/cool_stuff\", \"revenue/Southeast/furniture_decor\", \"revenue/Southeast/garden_tools\", \"revenue/Southeast/health_beauty\", \"revenue/Southeast/housewares\", \"revenue/Southeast/other\", \"revenue/Southeast/sports_leisure\", \"revenue/Southeast/watches_gifts\"]}",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.09920000047713984,
+       "duration_ms": 1.6399999985878821,
        "consulted": [
         {
          "kind": "driver",
@@ -2985,7 +3281,7 @@
        "output": "sum(net_amount)\n857434.5675093433",
        "error": null,
        "blocked": false,
-       "duration_ms": 1.8494010000722483,
+       "duration_ms": 6.499999999505235,
        "consulted": [
         {
          "kind": "table",
@@ -3012,7 +3308,7 @@
        "output": "sum(quantity)\n7216.0",
        "error": null,
        "blocked": false,
-       "duration_ms": 1.0905010003625648,
+       "duration_ms": 1.0249999995721737,
        "consulted": [
         {
          "kind": "column",
@@ -3035,7 +3331,7 @@
        "output": "sum(budget_amount)\n847603.6963458617",
        "error": null,
        "blocked": false,
-       "duration_ms": 1.2556010005937424,
+       "duration_ms": 0.9504000008746516,
        "consulted": [
         {
          "kind": "table",
@@ -3062,7 +3358,7 @@
        "output": "{\"node\": \"price/Southeast/auto\", \"op\": \"leaf\", \"children\": []}",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.06890000076964498,
+       "duration_ms": 0.047399998948094435,
        "consulted": [
         {
          "kind": "driver",
@@ -3102,7 +3398,7 @@
        "output": "Answer recorded. The episode is over.",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.02640000093379058,
+       "duration_ms": 0.024199998733820394,
        "consulted": []
       }
      ],

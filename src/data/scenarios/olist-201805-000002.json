@@ -2960,27 +2960,267 @@
      "category": "watches_gifts"
     }
    },
-   "impact_eur": 29926.15359549522,
+   "impact_eur": 34653.04461804183,
    "evidence": [],
    "explanation": "Largest volume effect in {'region': 'Southeast', 'category': 'watches_gifts'}."
   },
   "reward": {
    "cause": 0.0,
-   "impact": 0.5547168833543472,
+   "impact": 1.0,
    "evidence": 0.0,
    "efficiency": 0.9333333333333333,
    "format_error": 0.0,
-   "total": 0.11094337667086945
+   "total": 0.2
   }
  },
  "episodes": [
+  {
+   "episode_id": "aa4d41f16bf84ca4851f4d6437d22c03",
+   "task_id": "olist-201805-000002",
+   "model": "scripted-analyst",
+   "harness": "varia-langgraph",
+   "source": "scripted_expert",
+   "started_at": "2026-12-16T21:36:55.432827Z",
+   "turns": [
+    {
+     "index": 0,
+     "assistant_text": "Revenue splits into segments (region x category), each volume x price. Before trusting the numbers, I check how the KPI is built.",
+     "tool_calls": [
+      {
+       "name": "driver_tree",
+       "arguments": {
+        "node": "revenue"
+       },
+       "output": "{\"node\": \"revenue\", \"op\": \"sum\", \"children\": [\"revenue/Central-West/auto\", \"revenue/Central-West/bed_bath_table\", \"revenue/Central-West/computers_accessories\", \"revenue/Central-West/cool_stuff\", \"revenue/Central-West/furniture_decor\", \"revenue/Central-West/garden_tools\", \"revenue/Central-West/health_beauty\", \"revenue/Central-West/housewares\", \"revenue/Central-West/other\", \"revenue/Central-West/sports_leisure\", \"revenue/Central-West/watches_gifts\", \"revenue/North/auto\", \"revenue/North/bed_bath_table\", \"revenue/North/computers_accessories\", \"revenue/North/cool_stuff\", \"revenue/North/furniture_decor\", \"revenue/North/garden_tools\", \"revenue/North/health_beauty\", \"revenue/North/housewares\", \"revenue/North/other\", \"revenue/North/sports_leisure\", \"revenue/North/watches_gifts\", \"revenue/Northeast/auto\", \"revenue/Northeast/bed_bath_table\", \"revenue/Northeast/computers_accessories\", \"revenue/Northeast/cool_stuff\", \"revenue/Northeast/furniture_decor\", \"revenue/Northeast/garden_tools\", \"revenue/Northeast/health_beauty\", \"revenue/Northeast/housewares\", \"revenue/Northeast/other\", \"revenue/Northeast/sports_leisure\", \"revenue/Northeast/watches_gifts\", \"revenue/South/auto\", \"revenue/South/bed_bath_table\", \"revenue/South/computers_accessories\", \"revenue/South/cool_stuff\", \"revenue/South/furniture_decor\", \"revenue/South/garden_tools\", \"revenue/South/health_beauty\", \"revenue/South/housewares\", \"revenue/South/other\", \"revenue/South/sports_leisure\", \"revenue/South/watches_gifts\", \"revenue/Southeast/auto\", \"revenue/Southeast/bed_bath_table\", \"revenue/Southeast/computers_accessories\", \"revenue/Southeast/cool_stuff\", \"revenue/Southeast/furniture_decor\", \"revenue/Southeast/garden_tools\", \"revenue/Southeast/health_beauty\", \"revenue/Southeast/housewares\", \"revenue/Southeast/other\", \"revenue/Southeast/sports_leisure\", \"revenue/Southeast/watches_gifts\"]}",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.05109999983687885,
+       "consulted": [
+        {
+         "kind": "driver",
+         "ref": "revenue"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 1,
+     "assistant_text": "The dashboard reads fct_sales; where does fct_sales come from?",
+     "tool_calls": [
+      {
+       "name": "lineage",
+       "arguments": {
+        "node": "fct_sales"
+       },
+       "output": "raw_sales: Order lines as exported by the source system, with their unit.",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.01359999987471383,
+       "consulted": [
+        {
+         "kind": "lineage",
+         "ref": "fct_sales"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 2,
+     "assistant_text": "fct_sales is built from the raw_sales extract: compare rows, distinct orders and units.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT (SELECT COUNT(*) FROM raw_sales) AS raw_rows, (SELECT COUNT(*) FROM fct_sales) AS fact_rows, (SELECT COUNT(DISTINCT order_id) FROM fct_sales) AS fact_orders, (SELECT COUNT(DISTINCT unit) FROM raw_sales) AS units"
+       },
+       "output": "raw_rows | fact_rows | fact_orders | units\n7898 | 8056 | 7898 | 1",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 3.2444000007672003,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "fct_sales"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.order_id"
+        },
+        {
+         "kind": "table",
+         "ref": "raw_sales"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.order_id"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.unit"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 3,
+     "assistant_text": "fct_sales has more rows than the extract: some orders appear twice. Which segment?",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT region_name, category_name, COUNT(*) - COUNT(DISTINCT order_id) AS extra_rows FROM fct_sales JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) GROUP BY ALL ORDER BY extra_rows DESC LIMIT 3"
+       },
+       "output": "region_name | category_name | extra_rows\nSoutheast | watches_gifts | 158\nNortheast | computers_accessories | 0\nCentral-West | sports_leisure | 0",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 8.175001001291093,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "dim_category"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_category.category_id"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_category.category_name"
+        },
+        {
+         "kind": "table",
+         "ref": "dim_region"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_region.region_id"
+        },
+        {
+         "kind": "column",
+         "ref": "dim_region.region_name"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.category_id"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.region_id"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 4,
+     "assistant_text": "Measure the artefact: fact revenue of that segment minus what the extract holds.",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT (SELECT SUM(net_amount) FROM fct_sales JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) WHERE region_name = 'Southeast' AND category_name = 'watches_gifts') AS fact_amount, (SELECT SUM(amount) FROM raw_sales WHERE region_name = 'Southeast' AND category_name = 'watches_gifts') AS raw_amount"
+       },
+       "output": "fact_amount | raw_amount\n121250.00999999976 | 87366.51999999995",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 4.442700001163757,
+       "consulted": [
+        {
+         "kind": "column",
+         "ref": "fct_sales.net_amount"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.amount"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.category_name"
+        },
+        {
+         "kind": "column",
+         "ref": "raw_sales.region_name"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 5,
+     "assistant_text": "The variance is a pipeline artefact: the duplicated lines inflate fct_sales.",
+     "tool_calls": [
+      {
+       "name": "submit",
+       "arguments": {
+        "verdict": "data",
+        "cause": {
+         "node": "fct_sales",
+         "segment": {
+          "region": "Southeast",
+          "category": "watches_gifts"
+         }
+        },
+        "impact_eur": 33883.49,
+        "evidence": [
+         "fct_sales.order_id",
+         "lineage:fct_sales",
+         "raw_sales"
+        ],
+        "explanation": "The join building fct_sales duplicates 158 order lines in Southeast/watches_gifts; revenue is overstated, not a real change."
+       },
+       "output": "Answer recorded. The episode is over.",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.022700000045006163,
+       "consulted": []
+      }
+     ],
+     "tokens": null
+    }
+   ],
+   "answer": {
+    "verdict": "data",
+    "cause": {
+     "node": "fct_sales",
+     "segment": {
+      "region": "Southeast",
+      "category": "watches_gifts"
+     }
+    },
+    "impact_eur": 33883.49,
+    "evidence": [
+     "fct_sales.order_id",
+     "lineage:fct_sales",
+     "raw_sales"
+    ],
+    "explanation": "The join building fct_sales duplicates 158 order lines in Southeast/watches_gifts; revenue is overstated, not a real change."
+   },
+   "format_error": null,
+   "reward": {
+    "cause": 1.0,
+    "impact": 1.0,
+    "evidence": 1.0,
+    "efficiency": 0.5,
+    "format_error": 0.0,
+    "total": 0.95
+   },
+   "tool_budget": 12
+  },
   {
    "episode_id": "expert-olist-201805-000002",
    "task_id": "olist-201805-000002",
    "model": "scripted-expert",
    "harness": "varia-langgraph",
    "source": "scripted_expert",
-   "started_at": "2026-12-13T22:13:11.985302Z",
+   "started_at": "2026-12-16T21:36:55.291117Z",
    "turns": [
     {
      "index": 0,
@@ -2994,7 +3234,7 @@
        "output": "{\"node\": \"revenue\", \"op\": \"sum\", \"children\": [\"revenue/Central-West/auto\", \"revenue/Central-West/bed_bath_table\", \"revenue/Central-West/computers_accessories\", \"revenue/Central-West/cool_stuff\", \"revenue/Central-West/furniture_decor\", \"revenue/Central-West/garden_tools\", \"revenue/Central-West/health_beauty\", \"revenue/Central-West/housewares\", \"revenue/Central-West/other\", \"revenue/Central-West/sports_leisure\", \"revenue/Central-West/watches_gifts\", \"revenue/North/auto\", \"revenue/North/bed_bath_table\", \"revenue/North/computers_accessories\", \"revenue/North/cool_stuff\", \"revenue/North/furniture_decor\", \"revenue/North/garden_tools\", \"revenue/North/health_beauty\", \"revenue/North/housewares\", \"revenue/North/other\", \"revenue/North/sports_leisure\", \"revenue/North/watches_gifts\", \"revenue/Northeast/auto\", \"revenue/Northeast/bed_bath_table\", \"revenue/Northeast/computers_accessories\", \"revenue/Northeast/cool_stuff\", \"revenue/Northeast/furniture_decor\", \"revenue/Northeast/garden_tools\", \"revenue/Northeast/health_beauty\", \"revenue/Northeast/housewares\", \"revenue/Northeast/other\", \"revenue/Northeast/sports_leisure\", \"revenue/Northeast/watches_gifts\", \"revenue/South/auto\", \"revenue/South/bed_bath_table\", \"revenue/South/computers_accessories\", \"revenue/South/cool_stuff\", \"revenue/South/furniture_decor\", \"revenue/South/garden_tools\", \"revenue/South/health_beauty\", \"revenue/South/housewares\", \"revenue/South/other\", \"revenue/South/sports_leisure\", \"revenue/South/watches_gifts\", \"revenue/Southeast/auto\", \"revenue/Southeast/bed_bath_table\", \"revenue/Southeast/computers_accessories\", \"revenue/Southeast/cool_stuff\", \"revenue/Southeast/furniture_decor\", \"revenue/Southeast/garden_tools\", \"revenue/Southeast/health_beauty\", \"revenue/Southeast/housewares\", \"revenue/Southeast/other\", \"revenue/Southeast/sports_leisure\", \"revenue/Southeast/watches_gifts\"]}",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.08479999996779952,
+       "duration_ms": 0.05330000021785963,
        "consulted": [
         {
          "kind": "driver",
@@ -3017,7 +3257,7 @@
        "output": "ERROR: BinderException: Binder Error: No function matches the given name and argument types 'sum(VARCHAR)'. You might need to add explicit type casts.\n\tCandidate functions:\n\tsum(arg DECIMAL) -> DECIMAL\n\tsum(arg BOOLEAN, /) -> HUGEINT\n\tsum(arg SMALLINT, /) -> HUGEINT\n\tsum(arg INTEGER, /) -> HUGEINT\n\tsum(arg BIGINT, /) -> HUGEINT\n\tsum(arg HUGEINT, /) -> HUGEINT\n\tsum(arg DOUBLE, /) -> DOUBLE\n\tsum(arg BIGNUM, /) -> BIGNUM\n\n\nLINE 1: SELECT SUM(order_id) FROM fct_sales\n               ^^^^^^^^^^^^^",
        "error": "BinderException: Binder Error: No function matches the given name and argument types 'sum(VARCHAR)'. You might need to add explicit type casts.\n\tCandidate functions:\n\tsum(arg DECIMAL) -> DECIMAL\n\tsum(arg BOOLEAN, /) -> HUGEINT\n\tsum(arg SMALLINT, /) -> HUGEINT\n\tsum(arg INTEGER, /) -> HUGEINT\n\tsum(arg BIGINT, /) -> HUGEINT\n\tsum(arg HUGEINT, /) -> HUGEINT\n\tsum(arg DOUBLE, /) -> DOUBLE\n\tsum(arg BIGNUM, /) -> BIGNUM\n\n\nLINE 1: SELECT SUM(order_id) FROM fct_sales\n               ^^^^^^^^^^^^^",
        "blocked": false,
-       "duration_ms": 0.7387000005110167,
+       "duration_ms": 36.95880099985516,
        "consulted": [
         {
          "kind": "table",
@@ -3044,7 +3284,7 @@
        "output": "raw_sales: Order lines as exported by the source system, with their unit.",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.026899999284069054,
+       "duration_ms": 0.022700000045006163,
        "consulted": [
         {
          "kind": "lineage",
@@ -3067,7 +3307,7 @@
        "output": "order_id: VARCHAR\norder_date: DATE\nregion_name: VARCHAR\ncategory_name: VARCHAR\nquantity: DOUBLE\namount: DOUBLE\nunit: VARCHAR\nexamples: [('000aed2e25dbad2f9ddb70584c5a2ded-1', datetime.date(2018, 5, 11), 'Southeast', 'other', 1.0, 144.0, 'BRL'), ('001e7cf2ad6bef3ade12ebc56ceaf0f3-1', datetime.date(2018, 5, 19), 'Southeast', 'health_beauty', 1.0, 35.9, 'BRL'), ('00254baeb6c932b0a8aeead91fbd02b5-1', datetime.date(2018, 5, 8), 'Northeast', 'other', 1.0, 149.9, 'BRL')]",
        "error": null,
        "blocked": false,
-       "duration_ms": 10.015107000072021,
+       "duration_ms": 58.057602000189945,
        "consulted": [
         {
          "kind": "table",
@@ -3106,7 +3346,7 @@
        "output": "Answer recorded. The episode is over.",
        "error": null,
        "blocked": false,
-       "duration_ms": 0.025999999706982635,
+       "duration_ms": 0.02950000089185778,
        "consulted": []
       }
      ],

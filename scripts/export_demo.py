@@ -5,8 +5,9 @@ Every number in the exported files comes from the Python stack, nothing is writt
 - task spec, hidden gold and graphs from ``varia-env generate``;
 - per-segment budget vs actual, read from the task warehouse;
 - the heuristic baseline of varia-eval;
-- the scripted-expert trajectory of varia-train, executed through the real varia-harness tools
-  (so every tool output is genuine) and scored with ``varia_common.scoring.compute_reward``;
+- the drill-down analyst of varia-harness (a scripted strategy that sees only tool outputs) and
+  the scripted-expert trajectory of varia-train, both executed through the real varia-harness
+  tools (so every tool output is genuine) and scored with ``varia_common.scoring.compute_reward``;
 - real model episodes, when a trace file is given (e.g. varia-eval/docs/traces/*.jsonl).
 
 Run from varia-eval (it has varia-harness through the ``agent`` extra):
@@ -17,6 +18,9 @@ Run from varia-eval (it has varia-harness through the ``agent`` extra):
         --traces docs/traces/qwen35-2b-smoke-episodes.jsonl \
         --out ../varia-front/src/data/scenarios \
         olist-201808-000004 olist-201807-000003 olist-201805-000002 olist-201808-000000
+
+``--traces PATH=LABEL`` names the agent in the viewer (e.g. two runs of one model with and
+without thinking); ``--notes FILE`` is a JSON object task id -> one-line editorial note.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ from varia_common.episode import Episode, ToolName
 from varia_common.scoring import compute_reward
 from varia_common.task import TaskRecord
 from varia_eval.runner import _dimensions, run_heuristic, task_dir
+from varia_harness.analyst import run_analyst
 from varia_harness.config import HarnessConfig
 from varia_harness.tools import core
 from varia_harness.tools.context import TaskContext
@@ -138,7 +143,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("bench", type=Path, help="bench split JSONL with gold")
     parser.add_argument("task_ids", nargs="+")
-    parser.add_argument("--traces", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--traces", action="append", default=[], help="episodes JSONL, optionally PATH=LABEL"
+    )
+    parser.add_argument("--notes", type=Path, help="JSON object: task id -> editorial note")
     parser.add_argument("--varia-train", type=Path, default=Path("../varia-train"))
     parser.add_argument("--tool-budget", type=int, default=12)
     parser.add_argument("--out", type=Path, required=True)
@@ -154,12 +162,16 @@ def main() -> None:
         )
     }
     traces: dict[str, list[dict[str, Any]]] = {}
-    for path in args.traces:
-        for line in path.read_text("utf-8").splitlines():
+    for spec in args.traces:
+        path, _, label = str(spec).partition("=")
+        for line in Path(path).read_text("utf-8").splitlines():
             if line.strip():
                 episode = json.loads(line)
                 episode["tool_budget"] = args.tool_budget
+                if label:
+                    episode["label"] = label
                 traces.setdefault(episode["task_id"], []).append(episode)
+    notes: dict[str, str] = json.loads(args.notes.read_text("utf-8")) if args.notes else {}
 
     args.out.mkdir(parents=True, exist_ok=True)
     index = []
@@ -170,6 +182,14 @@ def main() -> None:
         graphs = json.loads((directory / "graphs.json").read_text("utf-8"))
         heuristic = run_heuristic(args.bench, record)
         expert = replay(scripted_expert(record.spec, record.gold), directory, record, 12)
+        analyst_episode = run_analyst(
+            directory,
+            task_id,
+            record.spec.question,
+            HarnessConfig(tool_budget=12),
+            gold=record.gold,
+        )
+        analyst = {**json.loads(analyst_episode.model_dump_json()), "tool_budget": 12}
         scenario = {
             "spec": json.loads(record.spec.model_dump_json()),
             "meta": json.loads(record.meta.model_dump_json()),
@@ -184,8 +204,10 @@ def main() -> None:
                 if heuristic.reward
                 else None,
             },
-            "episodes": [expert, *traces.get(task_id, [])],
+            "episodes": [analyst, expert, *traces.get(task_id, [])],
         }
+        if task_id in notes:
+            scenario["note"] = notes[task_id]
         (args.out / f"{task_id}.json").write_text(
             json.dumps(scenario, ensure_ascii=False, indent=1), "utf-8"
         )
