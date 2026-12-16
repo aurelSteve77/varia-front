@@ -1,0 +1,3142 @@
+{
+ "spec": {
+  "task_id": "olist-201808-000004",
+  "question": "Revenue for August 2018 is 1.2% above budget (BRL 857,435 actual vs BRL 847,604 budget). Explain the variance.",
+  "kpi": "revenue",
+  "period": {
+   "start": "2018-08-01",
+   "end": "2018-08-31"
+  },
+  "currency": "BRL",
+  "budget_value": 847603.6963458617,
+  "actual_value": 857434.5675093186
+ },
+ "meta": {
+  "seed": 4,
+  "split": "train",
+  "mode": "real_plus_perturbation",
+  "difficulty": {
+   "n_tables": 10,
+   "name_obfuscation": 0,
+   "n_causes": 1,
+   "n_distractors": 0,
+   "signal_to_noise": 3.0,
+   "dag_depth": 3,
+   "lineage_depth": 2
+  },
+  "source_dataset": "olist",
+  "generator_version": "0.1.0"
+ },
+ "gold": {
+  "task_id": "olist-201808-000004",
+  "verdict": "business",
+  "causes": [
+   {
+    "cause_type": "business.price",
+    "driver_node": "price/Southeast/auto",
+    "segment": {
+     "region": "Southeast",
+     "category": "auto"
+    },
+    "impact": 8574.467509318609
+   }
+  ],
+  "evidence_path": [
+   {
+    "kind": "column",
+    "ref": "fct_sales.net_amount"
+   },
+   {
+    "kind": "column",
+    "ref": "fct_sales.quantity"
+   },
+   {
+    "kind": "column",
+    "ref": "fct_budget.budget_amount"
+   },
+   {
+    "kind": "driver",
+    "ref": "price/Southeast/auto"
+   }
+  ],
+  "oracle_sql": "WITH a AS (SELECT region_name, category_name, SUM(quantity) AS q, SUM(net_amount) AS amt FROM fct_sales JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) GROUP BY ALL), b AS (SELECT region_name, category_name, SUM(budget_quantity) AS bq, SUM(budget_amount) AS bamt FROM fct_budget JOIN dim_region USING (region_id) JOIN dim_category USING (category_id) GROUP BY ALL) SELECT *, (amt / q - bamt / bq) * q AS price_effect, (q - bq) * bamt / bq AS volume_effect FROM a JOIN b USING (region_name, category_name) ORDER BY GREATEST(ABS(price_effect), ABS(volume_effect)) DESC LIMIT 5"
+ },
+ "graphs": {
+  "drivers": {
+   "kpi": "revenue",
+   "root": "revenue",
+   "nodes": [
+    {
+     "id": "revenue",
+     "label": "Revenue",
+     "op": "sum",
+     "children": [
+      "revenue/Central-West/auto",
+      "revenue/Central-West/bed_bath_table",
+      "revenue/Central-West/computers_accessories",
+      "revenue/Central-West/cool_stuff",
+      "revenue/Central-West/furniture_decor",
+      "revenue/Central-West/garden_tools",
+      "revenue/Central-West/health_beauty",
+      "revenue/Central-West/housewares",
+      "revenue/Central-West/other",
+      "revenue/Central-West/sports_leisure",
+      "revenue/Central-West/watches_gifts",
+      "revenue/North/auto",
+      "revenue/North/bed_bath_table",
+      "revenue/North/computers_accessories",
+      "revenue/North/cool_stuff",
+      "revenue/North/furniture_decor",
+      "revenue/North/garden_tools",
+      "revenue/North/health_beauty",
+      "revenue/North/housewares",
+      "revenue/North/other",
+      "revenue/North/sports_leisure",
+      "revenue/North/watches_gifts",
+      "revenue/Northeast/auto",
+      "revenue/Northeast/bed_bath_table",
+      "revenue/Northeast/computers_accessories",
+      "revenue/Northeast/cool_stuff",
+      "revenue/Northeast/furniture_decor",
+      "revenue/Northeast/garden_tools",
+      "revenue/Northeast/health_beauty",
+      "revenue/Northeast/housewares",
+      "revenue/Northeast/other",
+      "revenue/Northeast/sports_leisure",
+      "revenue/Northeast/watches_gifts",
+      "revenue/South/auto",
+      "revenue/South/bed_bath_table",
+      "revenue/South/computers_accessories",
+      "revenue/South/cool_stuff",
+      "revenue/South/furniture_decor",
+      "revenue/South/garden_tools",
+      "revenue/South/health_beauty",
+      "revenue/South/housewares",
+      "revenue/South/other",
+      "revenue/South/sports_leisure",
+      "revenue/South/watches_gifts",
+      "revenue/Southeast/auto",
+      "revenue/Southeast/bed_bath_table",
+      "revenue/Southeast/computers_accessories",
+      "revenue/Southeast/cool_stuff",
+      "revenue/Southeast/furniture_decor",
+      "revenue/Southeast/garden_tools",
+      "revenue/Southeast/health_beauty",
+      "revenue/Southeast/housewares",
+      "revenue/Southeast/other",
+      "revenue/Southeast/sports_leisure",
+      "revenue/Southeast/watches_gifts"
+     ],
+     "segment": {}
+    },
+    {
+     "id": "revenue/Central-West/auto",
+     "label": "Revenue Central-West/auto",
+     "op": "product",
+     "children": [
+      "volume/Central-West/auto",
+      "price/Central-West/auto"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "volume/Central-West/auto",
+     "label": "volume Central-West auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "price/Central-West/auto",
+     "label": "price Central-West auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "revenue/Central-West/bed_bath_table",
+     "label": "Revenue Central-West/bed_bath_table",
+     "op": "product",
+     "children": [
+      "volume/Central-West/bed_bath_table",
+      "price/Central-West/bed_bath_table"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "volume/Central-West/bed_bath_table",
+     "label": "volume Central-West bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "price/Central-West/bed_bath_table",
+     "label": "price Central-West bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "revenue/Central-West/computers_accessories",
+     "label": "Revenue Central-West/computers_accessories",
+     "op": "product",
+     "children": [
+      "volume/Central-West/computers_accessories",
+      "price/Central-West/computers_accessories"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "volume/Central-West/computers_accessories",
+     "label": "volume Central-West computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "price/Central-West/computers_accessories",
+     "label": "price Central-West computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "revenue/Central-West/cool_stuff",
+     "label": "Revenue Central-West/cool_stuff",
+     "op": "product",
+     "children": [
+      "volume/Central-West/cool_stuff",
+      "price/Central-West/cool_stuff"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "volume/Central-West/cool_stuff",
+     "label": "volume Central-West cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "price/Central-West/cool_stuff",
+     "label": "price Central-West cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "revenue/Central-West/furniture_decor",
+     "label": "Revenue Central-West/furniture_decor",
+     "op": "product",
+     "children": [
+      "volume/Central-West/furniture_decor",
+      "price/Central-West/furniture_decor"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "volume/Central-West/furniture_decor",
+     "label": "volume Central-West furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "price/Central-West/furniture_decor",
+     "label": "price Central-West furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "revenue/Central-West/garden_tools",
+     "label": "Revenue Central-West/garden_tools",
+     "op": "product",
+     "children": [
+      "volume/Central-West/garden_tools",
+      "price/Central-West/garden_tools"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "volume/Central-West/garden_tools",
+     "label": "volume Central-West garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "price/Central-West/garden_tools",
+     "label": "price Central-West garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "revenue/Central-West/health_beauty",
+     "label": "Revenue Central-West/health_beauty",
+     "op": "product",
+     "children": [
+      "volume/Central-West/health_beauty",
+      "price/Central-West/health_beauty"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "volume/Central-West/health_beauty",
+     "label": "volume Central-West health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "price/Central-West/health_beauty",
+     "label": "price Central-West health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "revenue/Central-West/housewares",
+     "label": "Revenue Central-West/housewares",
+     "op": "product",
+     "children": [
+      "volume/Central-West/housewares",
+      "price/Central-West/housewares"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "volume/Central-West/housewares",
+     "label": "volume Central-West housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "price/Central-West/housewares",
+     "label": "price Central-West housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "revenue/Central-West/other",
+     "label": "Revenue Central-West/other",
+     "op": "product",
+     "children": [
+      "volume/Central-West/other",
+      "price/Central-West/other"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "other"
+     }
+    },
+    {
+     "id": "volume/Central-West/other",
+     "label": "volume Central-West other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "other"
+     }
+    },
+    {
+     "id": "price/Central-West/other",
+     "label": "price Central-West other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "other"
+     }
+    },
+    {
+     "id": "revenue/Central-West/sports_leisure",
+     "label": "Revenue Central-West/sports_leisure",
+     "op": "product",
+     "children": [
+      "volume/Central-West/sports_leisure",
+      "price/Central-West/sports_leisure"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "volume/Central-West/sports_leisure",
+     "label": "volume Central-West sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "price/Central-West/sports_leisure",
+     "label": "price Central-West sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "revenue/Central-West/watches_gifts",
+     "label": "Revenue Central-West/watches_gifts",
+     "op": "product",
+     "children": [
+      "volume/Central-West/watches_gifts",
+      "price/Central-West/watches_gifts"
+     ],
+     "segment": {
+      "region": "Central-West",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "volume/Central-West/watches_gifts",
+     "label": "volume Central-West watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "price/Central-West/watches_gifts",
+     "label": "price Central-West watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Central-West",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "revenue/North/auto",
+     "label": "Revenue North/auto",
+     "op": "product",
+     "children": [
+      "volume/North/auto",
+      "price/North/auto"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "volume/North/auto",
+     "label": "volume North auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "price/North/auto",
+     "label": "price North auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "revenue/North/bed_bath_table",
+     "label": "Revenue North/bed_bath_table",
+     "op": "product",
+     "children": [
+      "volume/North/bed_bath_table",
+      "price/North/bed_bath_table"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "volume/North/bed_bath_table",
+     "label": "volume North bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "price/North/bed_bath_table",
+     "label": "price North bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "revenue/North/computers_accessories",
+     "label": "Revenue North/computers_accessories",
+     "op": "product",
+     "children": [
+      "volume/North/computers_accessories",
+      "price/North/computers_accessories"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "volume/North/computers_accessories",
+     "label": "volume North computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "price/North/computers_accessories",
+     "label": "price North computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "revenue/North/cool_stuff",
+     "label": "Revenue North/cool_stuff",
+     "op": "product",
+     "children": [
+      "volume/North/cool_stuff",
+      "price/North/cool_stuff"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "volume/North/cool_stuff",
+     "label": "volume North cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "price/North/cool_stuff",
+     "label": "price North cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "revenue/North/furniture_decor",
+     "label": "Revenue North/furniture_decor",
+     "op": "product",
+     "children": [
+      "volume/North/furniture_decor",
+      "price/North/furniture_decor"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "volume/North/furniture_decor",
+     "label": "volume North furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "price/North/furniture_decor",
+     "label": "price North furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "revenue/North/garden_tools",
+     "label": "Revenue North/garden_tools",
+     "op": "product",
+     "children": [
+      "volume/North/garden_tools",
+      "price/North/garden_tools"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "volume/North/garden_tools",
+     "label": "volume North garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "price/North/garden_tools",
+     "label": "price North garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "revenue/North/health_beauty",
+     "label": "Revenue North/health_beauty",
+     "op": "product",
+     "children": [
+      "volume/North/health_beauty",
+      "price/North/health_beauty"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "volume/North/health_beauty",
+     "label": "volume North health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "price/North/health_beauty",
+     "label": "price North health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "revenue/North/housewares",
+     "label": "Revenue North/housewares",
+     "op": "product",
+     "children": [
+      "volume/North/housewares",
+      "price/North/housewares"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "volume/North/housewares",
+     "label": "volume North housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "price/North/housewares",
+     "label": "price North housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "revenue/North/other",
+     "label": "Revenue North/other",
+     "op": "product",
+     "children": [
+      "volume/North/other",
+      "price/North/other"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "other"
+     }
+    },
+    {
+     "id": "volume/North/other",
+     "label": "volume North other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "other"
+     }
+    },
+    {
+     "id": "price/North/other",
+     "label": "price North other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "other"
+     }
+    },
+    {
+     "id": "revenue/North/sports_leisure",
+     "label": "Revenue North/sports_leisure",
+     "op": "product",
+     "children": [
+      "volume/North/sports_leisure",
+      "price/North/sports_leisure"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "volume/North/sports_leisure",
+     "label": "volume North sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "price/North/sports_leisure",
+     "label": "price North sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "revenue/North/watches_gifts",
+     "label": "Revenue North/watches_gifts",
+     "op": "product",
+     "children": [
+      "volume/North/watches_gifts",
+      "price/North/watches_gifts"
+     ],
+     "segment": {
+      "region": "North",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "volume/North/watches_gifts",
+     "label": "volume North watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "price/North/watches_gifts",
+     "label": "price North watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "North",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "revenue/Northeast/auto",
+     "label": "Revenue Northeast/auto",
+     "op": "product",
+     "children": [
+      "volume/Northeast/auto",
+      "price/Northeast/auto"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "volume/Northeast/auto",
+     "label": "volume Northeast auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "price/Northeast/auto",
+     "label": "price Northeast auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "revenue/Northeast/bed_bath_table",
+     "label": "Revenue Northeast/bed_bath_table",
+     "op": "product",
+     "children": [
+      "volume/Northeast/bed_bath_table",
+      "price/Northeast/bed_bath_table"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "volume/Northeast/bed_bath_table",
+     "label": "volume Northeast bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "price/Northeast/bed_bath_table",
+     "label": "price Northeast bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "revenue/Northeast/computers_accessories",
+     "label": "Revenue Northeast/computers_accessories",
+     "op": "product",
+     "children": [
+      "volume/Northeast/computers_accessories",
+      "price/Northeast/computers_accessories"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "volume/Northeast/computers_accessories",
+     "label": "volume Northeast computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "price/Northeast/computers_accessories",
+     "label": "price Northeast computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "revenue/Northeast/cool_stuff",
+     "label": "Revenue Northeast/cool_stuff",
+     "op": "product",
+     "children": [
+      "volume/Northeast/cool_stuff",
+      "price/Northeast/cool_stuff"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "volume/Northeast/cool_stuff",
+     "label": "volume Northeast cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "price/Northeast/cool_stuff",
+     "label": "price Northeast cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "revenue/Northeast/furniture_decor",
+     "label": "Revenue Northeast/furniture_decor",
+     "op": "product",
+     "children": [
+      "volume/Northeast/furniture_decor",
+      "price/Northeast/furniture_decor"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "volume/Northeast/furniture_decor",
+     "label": "volume Northeast furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "price/Northeast/furniture_decor",
+     "label": "price Northeast furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "revenue/Northeast/garden_tools",
+     "label": "Revenue Northeast/garden_tools",
+     "op": "product",
+     "children": [
+      "volume/Northeast/garden_tools",
+      "price/Northeast/garden_tools"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "volume/Northeast/garden_tools",
+     "label": "volume Northeast garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "price/Northeast/garden_tools",
+     "label": "price Northeast garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "revenue/Northeast/health_beauty",
+     "label": "Revenue Northeast/health_beauty",
+     "op": "product",
+     "children": [
+      "volume/Northeast/health_beauty",
+      "price/Northeast/health_beauty"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "volume/Northeast/health_beauty",
+     "label": "volume Northeast health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "price/Northeast/health_beauty",
+     "label": "price Northeast health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "revenue/Northeast/housewares",
+     "label": "Revenue Northeast/housewares",
+     "op": "product",
+     "children": [
+      "volume/Northeast/housewares",
+      "price/Northeast/housewares"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "volume/Northeast/housewares",
+     "label": "volume Northeast housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "price/Northeast/housewares",
+     "label": "price Northeast housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "revenue/Northeast/other",
+     "label": "Revenue Northeast/other",
+     "op": "product",
+     "children": [
+      "volume/Northeast/other",
+      "price/Northeast/other"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "volume/Northeast/other",
+     "label": "volume Northeast other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "price/Northeast/other",
+     "label": "price Northeast other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "revenue/Northeast/sports_leisure",
+     "label": "Revenue Northeast/sports_leisure",
+     "op": "product",
+     "children": [
+      "volume/Northeast/sports_leisure",
+      "price/Northeast/sports_leisure"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "volume/Northeast/sports_leisure",
+     "label": "volume Northeast sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "price/Northeast/sports_leisure",
+     "label": "price Northeast sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "revenue/Northeast/watches_gifts",
+     "label": "Revenue Northeast/watches_gifts",
+     "op": "product",
+     "children": [
+      "volume/Northeast/watches_gifts",
+      "price/Northeast/watches_gifts"
+     ],
+     "segment": {
+      "region": "Northeast",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "volume/Northeast/watches_gifts",
+     "label": "volume Northeast watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "price/Northeast/watches_gifts",
+     "label": "price Northeast watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Northeast",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "revenue/South/auto",
+     "label": "Revenue South/auto",
+     "op": "product",
+     "children": [
+      "volume/South/auto",
+      "price/South/auto"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "volume/South/auto",
+     "label": "volume South auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "price/South/auto",
+     "label": "price South auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "revenue/South/bed_bath_table",
+     "label": "Revenue South/bed_bath_table",
+     "op": "product",
+     "children": [
+      "volume/South/bed_bath_table",
+      "price/South/bed_bath_table"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "volume/South/bed_bath_table",
+     "label": "volume South bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "price/South/bed_bath_table",
+     "label": "price South bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "revenue/South/computers_accessories",
+     "label": "Revenue South/computers_accessories",
+     "op": "product",
+     "children": [
+      "volume/South/computers_accessories",
+      "price/South/computers_accessories"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "volume/South/computers_accessories",
+     "label": "volume South computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "price/South/computers_accessories",
+     "label": "price South computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "revenue/South/cool_stuff",
+     "label": "Revenue South/cool_stuff",
+     "op": "product",
+     "children": [
+      "volume/South/cool_stuff",
+      "price/South/cool_stuff"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "volume/South/cool_stuff",
+     "label": "volume South cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "price/South/cool_stuff",
+     "label": "price South cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "revenue/South/furniture_decor",
+     "label": "Revenue South/furniture_decor",
+     "op": "product",
+     "children": [
+      "volume/South/furniture_decor",
+      "price/South/furniture_decor"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "volume/South/furniture_decor",
+     "label": "volume South furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "price/South/furniture_decor",
+     "label": "price South furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "revenue/South/garden_tools",
+     "label": "Revenue South/garden_tools",
+     "op": "product",
+     "children": [
+      "volume/South/garden_tools",
+      "price/South/garden_tools"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "volume/South/garden_tools",
+     "label": "volume South garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "price/South/garden_tools",
+     "label": "price South garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "revenue/South/health_beauty",
+     "label": "Revenue South/health_beauty",
+     "op": "product",
+     "children": [
+      "volume/South/health_beauty",
+      "price/South/health_beauty"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "volume/South/health_beauty",
+     "label": "volume South health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "price/South/health_beauty",
+     "label": "price South health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "revenue/South/housewares",
+     "label": "Revenue South/housewares",
+     "op": "product",
+     "children": [
+      "volume/South/housewares",
+      "price/South/housewares"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "volume/South/housewares",
+     "label": "volume South housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "price/South/housewares",
+     "label": "price South housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "revenue/South/other",
+     "label": "Revenue South/other",
+     "op": "product",
+     "children": [
+      "volume/South/other",
+      "price/South/other"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "other"
+     }
+    },
+    {
+     "id": "volume/South/other",
+     "label": "volume South other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "other"
+     }
+    },
+    {
+     "id": "price/South/other",
+     "label": "price South other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "other"
+     }
+    },
+    {
+     "id": "revenue/South/sports_leisure",
+     "label": "Revenue South/sports_leisure",
+     "op": "product",
+     "children": [
+      "volume/South/sports_leisure",
+      "price/South/sports_leisure"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "volume/South/sports_leisure",
+     "label": "volume South sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "price/South/sports_leisure",
+     "label": "price South sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "revenue/South/watches_gifts",
+     "label": "Revenue South/watches_gifts",
+     "op": "product",
+     "children": [
+      "volume/South/watches_gifts",
+      "price/South/watches_gifts"
+     ],
+     "segment": {
+      "region": "South",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "volume/South/watches_gifts",
+     "label": "volume South watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "price/South/watches_gifts",
+     "label": "price South watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "South",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "revenue/Southeast/auto",
+     "label": "Revenue Southeast/auto",
+     "op": "product",
+     "children": [
+      "volume/Southeast/auto",
+      "price/Southeast/auto"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "volume/Southeast/auto",
+     "label": "volume Southeast auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "price/Southeast/auto",
+     "label": "price Southeast auto",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "auto"
+     }
+    },
+    {
+     "id": "revenue/Southeast/bed_bath_table",
+     "label": "Revenue Southeast/bed_bath_table",
+     "op": "product",
+     "children": [
+      "volume/Southeast/bed_bath_table",
+      "price/Southeast/bed_bath_table"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "volume/Southeast/bed_bath_table",
+     "label": "volume Southeast bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "price/Southeast/bed_bath_table",
+     "label": "price Southeast bed_bath_table",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "bed_bath_table"
+     }
+    },
+    {
+     "id": "revenue/Southeast/computers_accessories",
+     "label": "Revenue Southeast/computers_accessories",
+     "op": "product",
+     "children": [
+      "volume/Southeast/computers_accessories",
+      "price/Southeast/computers_accessories"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "volume/Southeast/computers_accessories",
+     "label": "volume Southeast computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "price/Southeast/computers_accessories",
+     "label": "price Southeast computers_accessories",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "computers_accessories"
+     }
+    },
+    {
+     "id": "revenue/Southeast/cool_stuff",
+     "label": "Revenue Southeast/cool_stuff",
+     "op": "product",
+     "children": [
+      "volume/Southeast/cool_stuff",
+      "price/Southeast/cool_stuff"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "volume/Southeast/cool_stuff",
+     "label": "volume Southeast cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "price/Southeast/cool_stuff",
+     "label": "price Southeast cool_stuff",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "cool_stuff"
+     }
+    },
+    {
+     "id": "revenue/Southeast/furniture_decor",
+     "label": "Revenue Southeast/furniture_decor",
+     "op": "product",
+     "children": [
+      "volume/Southeast/furniture_decor",
+      "price/Southeast/furniture_decor"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "volume/Southeast/furniture_decor",
+     "label": "volume Southeast furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "price/Southeast/furniture_decor",
+     "label": "price Southeast furniture_decor",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "furniture_decor"
+     }
+    },
+    {
+     "id": "revenue/Southeast/garden_tools",
+     "label": "Revenue Southeast/garden_tools",
+     "op": "product",
+     "children": [
+      "volume/Southeast/garden_tools",
+      "price/Southeast/garden_tools"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "volume/Southeast/garden_tools",
+     "label": "volume Southeast garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "price/Southeast/garden_tools",
+     "label": "price Southeast garden_tools",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "garden_tools"
+     }
+    },
+    {
+     "id": "revenue/Southeast/health_beauty",
+     "label": "Revenue Southeast/health_beauty",
+     "op": "product",
+     "children": [
+      "volume/Southeast/health_beauty",
+      "price/Southeast/health_beauty"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "volume/Southeast/health_beauty",
+     "label": "volume Southeast health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "price/Southeast/health_beauty",
+     "label": "price Southeast health_beauty",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "health_beauty"
+     }
+    },
+    {
+     "id": "revenue/Southeast/housewares",
+     "label": "Revenue Southeast/housewares",
+     "op": "product",
+     "children": [
+      "volume/Southeast/housewares",
+      "price/Southeast/housewares"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "volume/Southeast/housewares",
+     "label": "volume Southeast housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "price/Southeast/housewares",
+     "label": "price Southeast housewares",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "housewares"
+     }
+    },
+    {
+     "id": "revenue/Southeast/other",
+     "label": "Revenue Southeast/other",
+     "op": "product",
+     "children": [
+      "volume/Southeast/other",
+      "price/Southeast/other"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "volume/Southeast/other",
+     "label": "volume Southeast other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "price/Southeast/other",
+     "label": "price Southeast other",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "other"
+     }
+    },
+    {
+     "id": "revenue/Southeast/sports_leisure",
+     "label": "Revenue Southeast/sports_leisure",
+     "op": "product",
+     "children": [
+      "volume/Southeast/sports_leisure",
+      "price/Southeast/sports_leisure"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "volume/Southeast/sports_leisure",
+     "label": "volume Southeast sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "price/Southeast/sports_leisure",
+     "label": "price Southeast sports_leisure",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "sports_leisure"
+     }
+    },
+    {
+     "id": "revenue/Southeast/watches_gifts",
+     "label": "Revenue Southeast/watches_gifts",
+     "op": "product",
+     "children": [
+      "volume/Southeast/watches_gifts",
+      "price/Southeast/watches_gifts"
+     ],
+     "segment": {
+      "region": "Southeast",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "volume/Southeast/watches_gifts",
+     "label": "volume Southeast watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "watches_gifts"
+     }
+    },
+    {
+     "id": "price/Southeast/watches_gifts",
+     "label": "price Southeast watches_gifts",
+     "op": "leaf",
+     "children": [],
+     "segment": {
+      "region": "Southeast",
+      "category": "watches_gifts"
+     }
+    }
+   ]
+  },
+  "schema": {
+   "tables": [
+    {
+     "name": "fct_sales",
+     "kind": "fact",
+     "columns": [
+      {
+       "name": "order_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "order_date",
+       "dtype": "DATE",
+       "role": "time",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "region_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "category_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "quantity",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "net_amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "currency",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "fct_budget",
+     "kind": "fact",
+     "columns": [
+      {
+       "name": "month",
+       "dtype": "DATE",
+       "role": "time",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "region_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "category_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "budget_quantity",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "budget_amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "raw_sales",
+     "kind": "staging",
+     "columns": [
+      {
+       "name": "order_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "order_date",
+       "dtype": "DATE",
+       "role": "time",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "region_name",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "category_name",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "quantity",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "unit",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": "Order lines as exported by the source system.",
+     "row_count": null
+    },
+    {
+     "name": "dim_region",
+     "kind": "dimension",
+     "columns": [
+      {
+       "name": "region_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "region_name",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "dim_category",
+     "kind": "dimension",
+     "columns": [
+      {
+       "name": "category_id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "category_name",
+       "dtype": "VARCHAR",
+       "role": "dimension",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "tmp_extract_000",
+     "kind": "decoy",
+     "columns": [
+      {
+       "name": "id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "tmp_extract_001",
+     "kind": "decoy",
+     "columns": [
+      {
+       "name": "id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "tmp_extract_002",
+     "kind": "decoy",
+     "columns": [
+      {
+       "name": "id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    },
+    {
+     "name": "tmp_extract_003",
+     "kind": "decoy",
+     "columns": [
+      {
+       "name": "id",
+       "dtype": "VARCHAR",
+       "role": "key",
+       "description": null,
+       "examples": []
+      },
+      {
+       "name": "amount",
+       "dtype": "DOUBLE",
+       "role": "measure",
+       "description": null,
+       "examples": []
+      }
+     ],
+     "description": null,
+     "row_count": null
+    }
+   ],
+   "foreign_keys": [
+    {
+     "from_table": "fct_sales",
+     "from_column": "region_id",
+     "to_table": "dim_region",
+     "to_column": "region_id"
+    },
+    {
+     "from_table": "fct_budget",
+     "from_column": "region_id",
+     "to_table": "dim_region",
+     "to_column": "region_id"
+    },
+    {
+     "from_table": "fct_sales",
+     "from_column": "category_id",
+     "to_table": "dim_category",
+     "to_column": "category_id"
+    },
+    {
+     "from_table": "fct_budget",
+     "from_column": "category_id",
+     "to_table": "dim_category",
+     "to_column": "category_id"
+    }
+   ]
+  },
+  "lineage": {
+   "nodes": [
+    {
+     "id": "raw_sales",
+     "upstream": [],
+     "sql": null,
+     "description": "Order lines as exported by the source system, with their unit."
+    },
+    {
+     "id": "fct_sales",
+     "upstream": [
+      "raw_sales"
+     ],
+     "sql": "SELECT ... FROM raw_sales JOIN dim_* USING (...)",
+     "description": "Order lines joined to dimension keys; amounts taken as is."
+    },
+    {
+     "id": "kpi_revenue_monthly",
+     "upstream": [
+      "fct_sales"
+     ],
+     "sql": "SELECT month, SUM(net_amount) FROM fct_sales GROUP BY month",
+     "description": "Monthly revenue shown on the dashboard."
+    }
+   ]
+  }
+ },
+ "segments": [
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "auto"
+   },
+   "budget_quantity": 21.797210184671187,
+   "budget_amount": 1477.2946887968365,
+   "actual_quantity": 22.0,
+   "actual_amount": 1508.65,
+   "price_effect": 17.61133596095442,
+   "volume_effect": 13.743975242209036
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "bed_bath_table"
+   },
+   "budget_quantity": 26.93328635761518,
+   "budget_amount": 2139.4583652303068,
+   "actual_quantity": 27.0,
+   "actual_amount": 2152.0600000000004,
+   "price_effect": 7.302204971932326,
+   "volume_effect": 5.2994297977613245
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "computers_accessories"
+   },
+   "budget_quantity": 24.564686647841025,
+   "budget_amount": 2540.551128222167,
+   "actual_quantity": 24.0,
+   "actual_amount": 2477.15,
+   "price_effect": -4.99959756838166,
+   "volume_effect": -58.401530653784974
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "cool_stuff"
+   },
+   "budget_quantity": 5.046608784371024,
+   "budget_amount": 692.4440852548148,
+   "actual_quantity": 5.0,
+   "actual_amount": 677.38,
+   "price_effect": -8.668904166361386,
+   "volume_effect": -6.395181088453465
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "furniture_decor"
+   },
+   "budget_quantity": 15.628594189560943,
+   "budget_amount": 1268.138491692769,
+   "actual_quantity": 16.0,
+   "actual_amount": 1320.48,
+   "price_effect": 22.20482431995879,
+   "volume_effect": 30.13668398727221
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "garden_tools"
+   },
+   "budget_quantity": 9.999264147323943,
+   "budget_amount": 3402.0894817163025,
+   "actual_quantity": 10.0,
+   "actual_amount": 3331.5099999999998,
+   "price_effect": -70.82984380419475,
+   "volume_effect": 0.2503620878917246
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "health_beauty"
+   },
+   "budget_quantity": 60.46215636432627,
+   "budget_amount": 9712.371196282818,
+   "actual_quantity": 61.0,
+   "actual_amount": 9829.869999999995,
+   "price_effect": 31.10200033912892,
+   "volume_effect": 86.39680337804941
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "housewares"
+   },
+   "budget_quantity": 30.063059014793758,
+   "budget_amount": 3484.243486101932,
+   "actual_quantity": 30.0,
+   "actual_amount": 3462.29,
+   "price_effect": -14.645082741281072,
+   "volume_effect": -7.308403360650644
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "other"
+   },
+   "budget_quantity": 129.97515310293196,
+   "budget_amount": 15164.440352063835,
+   "actual_quantity": 133.0,
+   "actual_amount": 15305.659999999985,
+   "price_effect": -211.69480724735342,
+   "volume_effect": 352.91445518350395
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "sports_leisure"
+   },
+   "budget_quantity": 27.0923176081655,
+   "budget_amount": 2172.8711493876926,
+   "actual_quantity": 27.0,
+   "actual_amount": 2141.5000000000005,
+   "price_effect": -23.967047964385202,
+   "volume_effect": -7.404101423306718
+  },
+  {
+   "segment": {
+    "region": "Central-West",
+    "category": "watches_gifts"
+   },
+   "budget_quantity": 24.07989093302456,
+   "budget_amount": 6084.326357537655,
+   "actual_quantity": 24.0,
+   "actual_amount": 5963.73,
+   "price_effect": -100.41011537893473,
+   "volume_effect": -20.186242158720606
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "auto"
+   },
+   "budget_quantity": 5.111413585143923,
+   "budget_amount": 501.61660203362555,
+   "actual_quantity": 5.0,
+   "actual_amount": 488.5899999999999,
+   "price_effect": -2.092854828603592,
+   "volume_effect": -10.933747205021994
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "computers_accessories"
+   },
+   "budget_quantity": 9.040302330907718,
+   "budget_amount": 1383.894014489996,
+   "actual_quantity": 9.0,
+   "actual_amount": 1375.5900000000001,
+   "price_effect": -2.134513463188199,
+   "volume_effect": -6.169501026807537
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "furniture_decor"
+   },
+   "budget_quantity": 7.050541540923797,
+   "budget_amount": 2093.0411834354722,
+   "actual_quantity": 7.0,
+   "actual_amount": 2065.0,
+   "price_effect": -13.03729671077457,
+   "volume_effect": -15.003886724697805
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "health_beauty"
+   },
+   "budget_quantity": 19.577682826783604,
+   "budget_amount": 4978.836145062229,
+   "actual_quantity": 20.0,
+   "actual_amount": 5149.460000000001,
+   "price_effect": 63.22360612928094,
+   "volume_effect": 107.4002488084918
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "housewares"
+   },
+   "budget_quantity": 5.15929200402688,
+   "budget_amount": 437.42272912943776,
+   "actual_quantity": 5.0,
+   "actual_amount": 416.0,
+   "price_effect": -7.917398732253247,
+   "volume_effect": -13.50533039718451
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "other"
+   },
+   "budget_quantity": 24.3227170178089,
+   "budget_amount": 3258.9584069904618,
+   "actual_quantity": 25.0,
+   "actual_amount": 3380.6600000000008,
+   "price_effect": 30.953628170448866,
+   "volume_effect": 90.74796483909019
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "sports_leisure"
+   },
+   "budget_quantity": 6.09349098765312,
+   "budget_amount": 985.0364679602477,
+   "actual_quantity": 6.0,
+   "actual_amount": 985.72,
+   "price_effect": 15.796713047247863,
+   "volume_effect": -15.113181007495593
+  },
+  {
+   "segment": {
+    "region": "North",
+    "category": "watches_gifts"
+   },
+   "budget_quantity": 5.972006711066728,
+   "budget_amount": 825.9519935718777,
+   "actual_quantity": 6.0,
+   "actual_amount": 804.9,
+   "price_effect": -24.923575423623447,
+   "volume_effect": 3.8715818517457694
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "auto"
+   },
+   "budget_quantity": 35.55164799024835,
+   "budget_amount": 4561.97911330992,
+   "actual_quantity": 36.0,
+   "actual_amount": 4619.990000000001,
+   "price_effect": 0.4784621887306457,
+   "volume_effect": 57.53242450135074
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "bed_bath_table"
+   },
+   "budget_quantity": 17.83293711061716,
+   "budget_amount": 1399.4975296416906,
+   "actual_quantity": 18.0,
+   "actual_amount": 1433.94,
+   "price_effect": 21.3316687255886,
+   "volume_effect": 13.110801632720904
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "computers_accessories"
+   },
+   "budget_quantity": 28.72439204010462,
+   "budget_amount": 3775.782533317022,
+   "actual_quantity": 29.0,
+   "actual_amount": 3707.9200000000005,
+   "price_effect": -104.09082735935311,
+   "volume_effect": 36.228294042331186
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "cool_stuff"
+   },
+   "budget_quantity": 9.048390171347236,
+   "budget_amount": 971.3111884820436,
+   "actual_quantity": 9.0,
+   "actual_amount": 968.87,
+   "price_effect": 2.753317275562992,
+   "volume_effect": -5.194505757606563
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "furniture_decor"
+   },
+   "budget_quantity": 23.962644840115367,
+   "budget_amount": 3726.8105355843154,
+   "actual_quantity": 24.0,
+   "actual_amount": 3670.6700000000005,
+   "price_effect": -61.95022831002916,
+   "volume_effect": 5.809692725714073
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "garden_tools"
+   },
+   "budget_quantity": 10.209667224594574,
+   "budget_amount": 1133.7335116193399,
+   "actual_quantity": 10.0,
+   "actual_amount": 1121.5800000000002,
+   "price_effect": 11.1290061730584,
+   "volume_effect": -23.282517792398092
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "health_beauty"
+   },
+   "budget_quantity": 73.0594118822034,
+   "budget_amount": 13908.686172038437,
+   "actual_quantity": 75.0,
+   "actual_amount": 14302.36999999999,
+   "price_effect": 24.244348170253716,
+   "volume_effect": 369.4394797913004
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "housewares"
+   },
+   "budget_quantity": 16.99925928585734,
+   "budget_amount": 1560.1427065699156,
+   "actual_quantity": 17.0,
+   "actual_amount": 1595.4600000000005,
+   "price_effect": 35.24931283470174,
+   "volume_effect": 0.06798059538293938
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "other"
+   },
+   "budget_quantity": 164.89319915162287,
+   "budget_amount": 25143.991106510264,
+   "actual_quantity": 167.0,
+   "actual_amount": 26124.000000000036,
+   "price_effect": 658.7501510593302,
+   "volume_effect": 321.25874243044285
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "sports_leisure"
+   },
+   "budget_quantity": 26.28528460722805,
+   "budget_amount": 3517.4217256384904,
+   "actual_quantity": 26.0,
+   "actual_amount": 3521.52,
+   "price_effect": 42.2742458394157,
+   "volume_effect": -38.17597147790625
+  },
+  {
+   "segment": {
+    "region": "Northeast",
+    "category": "watches_gifts"
+   },
+   "budget_quantity": 53.35253591933174,
+   "budget_amount": 8953.542134791724,
+   "actual_quantity": 55.0,
+   "actual_amount": 9223.339999999998,
+   "price_effect": -6.677072817574157,
+   "volume_effect": 276.4749380258495
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "auto"
+   },
+   "budget_quantity": 50.75211082227694,
+   "budget_amount": 6413.754703430559,
+   "actual_quantity": 51.0,
+   "actual_amount": 6361.519999999996,
+   "price_effect": -83.56148676610361,
+   "volume_effect": 31.326783335540505
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "bed_bath_table"
+   },
+   "budget_quantity": 72.2140051710833,
+   "budget_amount": 7278.252821232586,
+   "actual_quantity": 72.0,
+   "actual_amount": 7003.139999999997,
+   "price_effect": -253.54382313443193,
+   "volume_effect": -21.568998098156996
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "computers_accessories"
+   },
+   "budget_quantity": 48.95046361915403,
+   "budget_amount": 4942.077812624638,
+   "actual_quantity": 50.0,
+   "actual_amount": 5113.439999999999,
+   "price_effect": 65.40015805370913,
+   "volume_effect": 105.96202932165157
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "cool_stuff"
+   },
+   "budget_quantity": 18.250794943045086,
+   "budget_amount": 2194.720033789826,
+   "actual_quantity": 18.0,
+   "actual_amount": 2130.21,
+   "price_effect": -34.35109070861088,
+   "volume_effect": -30.158943081215345
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "furniture_decor"
+   },
+   "budget_quantity": 86.21735550150419,
+   "budget_amount": 8456.69151919004,
+   "actual_quantity": 86.0,
+   "actual_amount": 8492.549999999997,
+   "price_effect": 57.17795199447596,
+   "volume_effect": -21.319471184519085
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "garden_tools"
+   },
+   "budget_quantity": 20.284782100100223,
+   "budget_amount": 1989.612153430844,
+   "actual_quantity": 20.0,
+   "actual_amount": 1962.3300000000004,
+   "price_effect": 0.6504082620995177,
+   "volume_effect": -27.93256169294338
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "health_beauty"
+   },
+   "budget_quantity": 94.26153777944319,
+   "budget_amount": 14254.627121081769,
+   "actual_quantity": 93.0,
+   "actual_amount": 14338.51999999999,
+   "price_effect": 274.66794018654934,
+   "volume_effect": -190.77506126832853
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "housewares"
+   },
+   "budget_quantity": 86.78056321711016,
+   "budget_amount": 9629.62230887652,
+   "actual_quantity": 88.0,
+   "actual_amount": 9955.32999999999,
+   "price_effect": 190.39264806017127,
+   "volume_effect": 135.31504306329956
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "other"
+   },
+   "budget_quantity": 370.7690490719583,
+   "budget_amount": 41802.50158406016,
+   "actual_quantity": 375.0,
+   "actual_amount": 42672.090000000106,
+   "price_effect": 392.5681972506041,
+   "volume_effect": 477.02021868933866
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "sports_leisure"
+   },
+   "budget_quantity": 67.80446221984623,
+   "budget_amount": 6497.58871688201,
+   "actual_quantity": 68.0,
+   "actual_amount": 6616.059999999996,
+   "price_effect": 99.7332232255298,
+   "volume_effect": 18.738059892456697
+  },
+  {
+   "segment": {
+    "region": "South",
+    "category": "watches_gifts"
+   },
+   "budget_quantity": 50.52888739428296,
+   "budget_amount": 9689.13493851918,
+   "actual_quantity": 50.0,
+   "actual_amount": 9570.689999999997,
+   "price_effect": -17.028469747516795,
+   "volume_effect": -101.41646877166762
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "auto"
+   },
+   "budget_quantity": 263.1289686584871,
+   "budget_amount": 32326.505605960374,
+   "actual_quantity": 260.0,
+   "actual_amount": 40778.17750931845,
+   "price_effect": 8836.07892397289,
+   "volume_effect": -384.40702061481437
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "bed_bath_table"
+   },
+   "budget_quantity": 535.5702753068053,
+   "budget_amount": 50916.7427475702,
+   "actual_quantity": 541.0,
+   "actual_amount": 50446.74000000013,
+   "price_effect": -986.207451490857,
+   "volume_effect": 516.2047039207833
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "computers_accessories"
+   },
+   "budget_quantity": 303.37235812706604,
+   "budget_amount": 27467.23653390771,
+   "actual_quantity": 306.0,
+   "actual_amount": 27594.830000000067,
+   "price_effect": -110.31239090747144,
+   "volume_effect": 237.90585699982498
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "cool_stuff"
+   },
+   "budget_quantity": 89.9732542918295,
+   "budget_amount": 12488.069575024647,
+   "actual_quantity": 91.0,
+   "actual_amount": 12578.11999999999,
+   "price_effect": -52.459390195980205,
+   "volume_effect": 142.50981517132325
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "furniture_decor"
+   },
+   "budget_quantity": 296.5295494942798,
+   "budget_amount": 26017.259569780355,
+   "actual_quantity": 299.0,
+   "actual_amount": 25771.55000000005,
+   "price_effect": -462.4648718108642,
+   "volume_effect": 216.75530203055516
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "garden_tools"
+   },
+   "budget_quantity": 96.67361976666308,
+   "budget_amount": 10046.964190937304,
+   "actual_quantity": 97.0,
+   "actual_amount": 9989.27999999999,
+   "price_effect": -91.60379097795105,
+   "volume_effect": 33.91960004063664
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "health_beauty"
+   },
+   "budget_quantity": 592.8926971086795,
+   "budget_amount": 76811.99631264713,
+   "actual_quantity": 594.0,
+   "actual_amount": 76855.4900000001,
+   "price_effect": -99.96253334238543,
+   "volume_effect": 143.45622069536648
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "housewares"
+   },
+   "budget_quantity": 499.1164749621889,
+   "budget_amount": 45657.15978853816,
+   "actual_quantity": 485.0,
+   "actual_amount": 44341.710000000116,
+   "price_effect": -24.13165874001926,
+   "volume_effect": -1291.3181297980232
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "other"
+   },
+   "budget_quantity": 2002.5549938288632,
+   "budget_amount": 235426.47152380948,
+   "actual_quantity": 2017.0,
+   "actual_amount": 237097.16999999655,
+   "price_effect": -27.500496869958738,
+   "volume_effect": 1698.198973057025
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "sports_leisure"
+   },
+   "budget_quantity": 344.58722001188454,
+   "budget_amount": 38415.79780507481,
+   "actual_quantity": 346.0,
+   "actual_amount": 37925.36000000012,
+   "price_effect": -647.9394975768938,
+   "volume_effect": 157.50169250219923
+  },
+  {
+   "segment": {
+    "region": "Southeast",
+    "category": "watches_gifts"
+   },
+   "budget_quantity": 282.8223604313226,
+   "budget_amount": 47625.024397029694,
+   "actual_quantity": 281.0,
+   "actual_amount": 46714.40000000003,
+   "price_effect": -603.7534697466906,
+   "volume_effect": -306.87092728297375
+  }
+ ],
+ "heuristic": {
+  "answer": {
+   "verdict": "business",
+   "cause": {
+    "node": "price",
+    "segment": {
+     "region": "Southeast",
+     "category": "auto"
+    }
+   },
+   "impact_eur": 8836.07892397289,
+   "evidence": [],
+   "explanation": "Largest price effect in {'region': 'Southeast', 'category': 'auto'}."
+  },
+  "reward": {
+   "cause": 1.0,
+   "impact": 1.0,
+   "evidence": 1.0,
+   "efficiency": 0.9333333333333333,
+   "format_error": 0.0,
+   "total": 0.9933333333333333
+  }
+ },
+ "episodes": [
+  {
+   "episode_id": "expert-olist-201808-000004",
+   "task_id": "olist-201808-000004",
+   "model": "scripted-expert",
+   "harness": "varia-langgraph",
+   "source": "scripted_expert",
+   "started_at": "2026-12-13T22:13:11.692808Z",
+   "turns": [
+    {
+     "index": 0,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "driver_tree",
+       "arguments": {
+        "node": "revenue"
+       },
+       "output": "{\"node\": \"revenue\", \"op\": \"sum\", \"children\": [\"revenue/Central-West/auto\", \"revenue/Central-West/bed_bath_table\", \"revenue/Central-West/computers_accessories\", \"revenue/Central-West/cool_stuff\", \"revenue/Central-West/furniture_decor\", \"revenue/Central-West/garden_tools\", \"revenue/Central-West/health_beauty\", \"revenue/Central-West/housewares\", \"revenue/Central-West/other\", \"revenue/Central-West/sports_leisure\", \"revenue/Central-West/watches_gifts\", \"revenue/North/auto\", \"revenue/North/bed_bath_table\", \"revenue/North/computers_accessories\", \"revenue/North/cool_stuff\", \"revenue/North/furniture_decor\", \"revenue/North/garden_tools\", \"revenue/North/health_beauty\", \"revenue/North/housewares\", \"revenue/North/other\", \"revenue/North/sports_leisure\", \"revenue/North/watches_gifts\", \"revenue/Northeast/auto\", \"revenue/Northeast/bed_bath_table\", \"revenue/Northeast/computers_accessories\", \"revenue/Northeast/cool_stuff\", \"revenue/Northeast/furniture_decor\", \"revenue/Northeast/garden_tools\", \"revenue/Northeast/health_beauty\", \"revenue/Northeast/housewares\", \"revenue/Northeast/other\", \"revenue/Northeast/sports_leisure\", \"revenue/Northeast/watches_gifts\", \"revenue/South/auto\", \"revenue/South/bed_bath_table\", \"revenue/South/computers_accessories\", \"revenue/South/cool_stuff\", \"revenue/South/furniture_decor\", \"revenue/South/garden_tools\", \"revenue/South/health_beauty\", \"revenue/South/housewares\", \"revenue/South/other\", \"revenue/South/sports_leisure\", \"revenue/South/watches_gifts\", \"revenue/Southeast/auto\", \"revenue/Southeast/bed_bath_table\", \"revenue/Southeast/computers_accessories\", \"revenue/Southeast/cool_stuff\", \"revenue/Southeast/furniture_decor\", \"revenue/Southeast/garden_tools\", \"revenue/Southeast/health_beauty\", \"revenue/Southeast/housewares\", \"revenue/Southeast/other\", \"revenue/Southeast/sports_leisure\", \"revenue/Southeast/watches_gifts\"]}",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.09920000047713984,
+       "consulted": [
+        {
+         "kind": "driver",
+         "ref": "revenue"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 1,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT SUM(net_amount) FROM fct_sales"
+       },
+       "output": "sum(net_amount)\n857434.5675093433",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 1.8494010000722483,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "fct_sales"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_sales.net_amount"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 2,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT SUM(quantity) FROM fct_sales"
+       },
+       "output": "sum(quantity)\n7216.0",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 1.0905010003625648,
+       "consulted": [
+        {
+         "kind": "column",
+         "ref": "fct_sales.quantity"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 3,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "sql",
+       "arguments": {
+        "query": "SELECT SUM(budget_amount) FROM fct_budget"
+       },
+       "output": "sum(budget_amount)\n847603.6963458617",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 1.2556010005937424,
+       "consulted": [
+        {
+         "kind": "table",
+         "ref": "fct_budget"
+        },
+        {
+         "kind": "column",
+         "ref": "fct_budget.budget_amount"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 4,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "driver_tree",
+       "arguments": {
+        "node": "price/Southeast/auto"
+       },
+       "output": "{\"node\": \"price/Southeast/auto\", \"op\": \"leaf\", \"children\": []}",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.06890000076964498,
+       "consulted": [
+        {
+         "kind": "driver",
+         "ref": "price/Southeast/auto"
+        }
+       ]
+      }
+     ],
+     "tokens": null
+    },
+    {
+     "index": 5,
+     "assistant_text": "",
+     "tool_calls": [
+      {
+       "name": "submit",
+       "arguments": {
+        "answer": {
+         "verdict": "business",
+         "cause": {
+          "node": "price",
+          "segment": {
+           "region": "Southeast",
+           "category": "auto"
+          }
+         },
+         "impact_eur": 8574.467509318609,
+         "evidence": [
+          "fct_sales.net_amount",
+          "fct_sales.quantity",
+          "fct_budget.budget_amount",
+          "dag:price/Southeast/auto"
+         ],
+         "explanation": ""
+        }
+       },
+       "output": "Answer recorded. The episode is over.",
+       "error": null,
+       "blocked": false,
+       "duration_ms": 0.02640000093379058,
+       "consulted": []
+      }
+     ],
+     "tokens": null
+    }
+   ],
+   "answer": {
+    "verdict": "business",
+    "cause": {
+     "node": "price",
+     "segment": {
+      "region": "Southeast",
+      "category": "auto"
+     }
+    },
+    "impact_eur": 8574.467509318609,
+    "evidence": [
+     "fct_sales.net_amount",
+     "fct_sales.quantity",
+     "fct_budget.budget_amount",
+     "dag:price/Southeast/auto"
+    ],
+    "explanation": ""
+   },
+   "format_error": null,
+   "reward": {
+    "cause": 1.0,
+    "impact": 1.0,
+    "evidence": 1.0,
+    "efficiency": 0.5833333333333333,
+    "format_error": 0.0,
+    "total": 0.9583333333333333
+   },
+   "tool_budget": 12
+  }
+ ]
+}
